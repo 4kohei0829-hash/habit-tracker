@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e9e9e7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="習慣">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Habit Tracker</title>
+<style>
+:root{--am:#f4c2a6;--pm:#4a8fd8;--bg:#f4f4f2;--card:#fff;--ink:#1f2328;--muted:#6b7280;--line:#e3e3e0;--alt:#f1f1ef}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;font-family:system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI",sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+button{font:inherit;color:inherit}
+header{background:#e9e9e7;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;display:flex;align-items:center;gap:8px;flex:none}
+.month-nav{display:flex;align-items:center;gap:2px;flex:1}
+.icon-btn{border:0;background:none;font-size:22px;width:36px;height:36px;border-radius:50%;cursor:pointer;flex:none}
+.icon-btn:active{background:rgba(0,0,0,.08)}
+.title{line-height:1.1}
+.title .y{font-size:11px;color:var(--muted)}
+.title .m{font-size:22px;font-weight:600;letter-spacing:.02em}
+.donut{position:relative;width:52px;height:52px;flex:none}
+.donut svg{width:52px;height:52px}
+.donut span{position:absolute;inset:0;display:grid;place-items:center;font-size:11px;font-weight:600;font-variant-numeric:tabular-nums}
+main{flex:1;min-height:0;overflow-y:auto;padding:12px 16px;width:100%;max-width:960px;margin:0 auto}
+main.fit{display:flex;flex-direction:column;overflow:hidden;padding-top:6px;padding-bottom:8px}
+.tabs{flex:none;display:flex;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{flex:1;border:0;background:none;padding:12px 0;font-size:14px;color:var(--muted);cursor:pointer}
+.tabs button.on{color:var(--ink);font-weight:600;box-shadow:inset 0 2px 0 var(--ink)}
+
+/* today */
+.daybar{display:flex;align-items:center;justify-content:space-between;flex:none}
+.daybar .d{font-size:16px;font-weight:600;text-align:center;line-height:1.2}
+.daybar small{display:block;font-size:11px;color:var(--muted);font-weight:400}
+.sum{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;flex:none}
+.sum .progress{flex:1}
+.sum b{color:var(--ink);font-weight:600}
+.progress{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--ink);transition:width .2s}
+.link{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-size:12px;cursor:pointer}
+.chart{position:relative;height:clamp(100px,24vh,220px);margin:8px 0 6px;flex:none}
+.chart .sc{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
+.chart .sc::-webkit-scrollbar{display:none}
+.chart .sc svg{display:block}
+.chart .yax{position:absolute;left:0;top:0;pointer-events:none;background:linear-gradient(90deg,var(--bg) 75%,rgba(244,244,242,0))}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;display:flex;gap:6px;align-items:baseline;font-variant-numeric:tabular-nums}
+.chip small{font-size:11px;color:var(--muted)}
+.chip .yr{font-size:10px;color:var(--muted)}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip.on small,.chip.on .yr{color:#d1d5db}
+main.month .chart{height:150px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-size:11px;padding:3px 7px;border-radius:6px;white-space:nowrap;transform:translate(-50%,-120%);font-variant-numeric:tabular-nums;display:none}
+.lists{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;overflow-y:auto}
+.col{display:flex;flex-direction:column;gap:6px;min-height:0}
+.col h2{font-size:12px;color:var(--muted);margin:0;font-weight:600;flex:none;height:16px}
+.item{flex:1 1 0;max-height:64px;min-height:40px;display:flex;align-items:center;gap:8px;width:100%;background:var(--card);border:0;border-left:5px solid var(--am);border-radius:10px;padding:4px 8px;cursor:pointer;text-align:left;user-select:none}
+.item.pm{border-left-color:var(--pm)}
+.item.spacer{visibility:hidden}
+.box{width:22px;height:22px;border-radius:7px;border:2px solid #c4c4c0;display:grid;place-items:center;flex:none;font-weight:700;font-size:13px}
+.item.done .box{background:var(--ink);border-color:var(--ink);color:#fff}
+.item.done .name{color:var(--muted);text-decoration:line-through}
+.item .name{flex:1;font-size:14px;line-height:1.25}
+.sec{font-size:13px;color:var(--muted);margin:18px 0 8px;font-weight:600}
+
+/* month (days vertical) */
+main.month{padding-top:0}
+.mgrid{display:grid;font-variant-numeric:tabular-nums;grid-template-columns:34px repeat(var(--cols),minmax(0,1fr)) 46px;column-gap:2px}
+.mgrid>div{display:flex;align-items:center;justify-content:center;min-width:0}
+.mh{position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0 6px;align-items:flex-end!important}
+.mh span{writing-mode:vertical-rl;font-size:12px;line-height:1.15;padding:6px 3px;border-radius:7px;max-height:150px;overflow:hidden;letter-spacing:.04em}
+.mh span.am{background:var(--am)}
+.mh span.pm{background:var(--pm);color:#fff}
+.mh span.tot{color:var(--muted);font-size:11px}
+.wk{grid-column:1/-1;justify-content:flex-start!important;font-size:11px;font-weight:600;color:var(--muted);padding:10px 2px 4px;border-bottom:1px solid var(--line)}
+.md,.mc,.mp{height:36px;border-bottom:1px solid #ecece9}
+.md{flex-direction:column;cursor:pointer;line-height:1.05}
+.md b{font-size:14px}
+.md small{font-size:9px;color:var(--muted)}
+.md small.sat{color:#2f6fb5}.md small.sun{color:#c0392b}
+.trow{background:#fff}
+.md.trow{box-shadow:inset 3px 0 0 var(--ink)}
+.mc{cursor:pointer}
+.dot{width:20px;height:20px;border-radius:50%;border:1.5px solid #cfcfcb;display:grid;place-items:center;transition:background .12s}
+.dot.on{background:var(--ink);border-color:var(--ink)}
+.dot.on::after{content:"✓";color:#fff;font-weight:700;font-size:11px;font-style:normal}
+.pill{font-size:10.5px;font-weight:600;padding:3px 0;width:42px;text-align:center;border-radius:999px}
+.mf{font-size:10px;color:var(--muted);padding:10px 0 4px}
+.lv-r{background:#f5c4bf}.lv-o{background:#f8d3a3}.lv-y{background:#f3e49a}.lv-g{background:#b6dfbd}
+.legend{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;font-size:11px;color:var(--muted);padding-top:10px;flex:none}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+/* (old horizontal table styles below are unused) */
+.grid-wrap{overflow-x:auto;background:#fff;border-radius:12px;border:1px solid var(--line)}
+table{border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--line);text-align:center;padding:0;height:34px;min-width:30px}
+thead th{background:#fafaf8;font-weight:500}
+th.alt,td.alt{background:var(--alt)}
+.h{position:sticky;left:0;z-index:1;text-align:left;padding:0 8px;min-width:128px;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#e9e9e7}
+td.h.am{background:var(--am)}
+td.h.pm{background:var(--pm);color:#fff}
+td.c{cursor:pointer}
+td.c.on{background:var(--ink);color:#fff}
+td.c.on::after{content:"✓";font-weight:700}
+th.day{cursor:pointer}
+th.today{background:var(--ink);color:#fff}
+td.r{min-width:56px;font-weight:600}
+tr.prog td{font-size:11px;color:var(--muted);height:30px}
+.hint{font-size:12px;color:var(--muted);margin:8px 2px}
+
+/* settings */
+.edit-row{display:flex;gap:6px;align-items:center;background:#fff;padding:8px;border-radius:10px;margin-bottom:8px;border-left:6px solid var(--am)}
+.edit-row.pm{border-left-color:var(--pm)}
+.edit-row{transition:transform .15s}
+.edit-row.dragging{transition:none;position:relative;z-index:3;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.handle{touch-action:none;cursor:grab;color:#9ca3af;font-size:22px;line-height:1;width:32px;height:40px;display:grid;place-items:center;margin-left:-4px;user-select:none;-webkit-user-select:none;flex:none}
+.dragging .handle{cursor:grabbing}
+input[type=text],select{font-size:16px;padding:8px;border:1px solid var(--line);border-radius:8px;background:#fff;min-width:0}
+input[type=text]{flex:1}
+.mini{border:1px solid var(--line);background:#fff;border-radius:8px;width:36px;height:38px;cursor:pointer;flex:none}
+.mini:disabled{opacity:.3}
+.mini.del{color:#c0392b}
+.add{display:flex;gap:6px;margin-top:12px}
+.btn{display:inline-block;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:14px;cursor:pointer}
+.btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.note{font-size:13px;color:var(--muted);line-height:1.6;margin:0 0 10px}
+.center{text-align:center;margin-top:12px}
+</style>
+</head>
+<body>
+<header>
+  <div class="month-nav">
+    <button class="icon-btn" data-act="month" data-v="-1" aria-label="前の月">‹</button>
+    <div class="title"><div class="y" id="year"></div><div class="m" id="mname"></div></div>
+    <button class="icon-btn" data-act="month" data-v="1" aria-label="次の月">›</button>
+  </div>
+  <div class="donut" id="donut"></div>
+</header>
+<main id="view"></main>
+<nav class="tabs">
+  <button data-tab="today">今日</button>
+  <button data-tab="month">月間</button>
+  <button data-tab="settings">習慣の編集</button>
+</nav>
+<script>
+const KEY = 'habit-tracker-v1';
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DEFAULT_HABITS = [
+  ['5:00起床','am'],['水を飲む','am'],['10分くらい散歩','am'],['シャワーを浴びる','am'],['朝食','am'],['勉強','am'],
+  ['ジム','pm'],['勉強','pm'],['明日の予定を立てる','pm'],['元の状態で1日を終える','pm']
+].map(([name, group], i) => ({ id: 'd' + i, name, group }));
+
+// state.checks: { "2026-12-04": ["habitId", ...] }
+let state = load();
+let tab = 'today';
+const t0 = new Date();
+let sel = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate());
+
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (s && Array.isArray(s.habits) && s.checks) return s;
+  } catch (e) {}
+  return { habits: DEFAULT_HABITS, checks: {} };
+}
+function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
+
+const pad = n => String(n).padStart(2, '0');
+const dkey = (y, m, d) => `${y}-${pad(m + 1)}-${pad(d)}`;
+const daysIn = (y, m) => new Date(y, m + 1, 0).getDate();
+// Excel の ROUND(x/y*100,1) と同じ
+const pct = (n, d) => d ? Math.round(n / d * 1000) / 10 : 0;
+const fmt = p => p + '%';
+const esc = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+const ordered = () => [...state.habits.filter(h => h.group === 'am'), ...state.habits.filter(h => h.group !== 'am')];
+const isOn = (k, id) => (state.checks[k] || []).includes(id);
+
+function toggle(k, id) {
+  const a = state.checks[k] || [];
+  const i = a.indexOf(id);
+  i < 0 ? a.push(id) : a.splice(i, 1);
+  if (a.length) state.checks[k] = a; else delete state.checks[k];
+  save(); render();
+}
+
+// シートの3つの数式をまとめて計算（習慣の数・月の日数は自動）
+function stats(y, m) {
+  const n = daysIn(y, m), hs = state.habits;
+  const perHabit = Object.fromEntries(hs.map(h => [h.id, 0]));
+  const byDay = [];
+  let total = 0;
+  for (let d = 1; d <= n; d++) {
+    const k = dkey(y, m, d);
+    let c = 0;
+    hs.forEach(h => { if (isOn(k, h.id)) { c++; perHabit[h.id]++; } });
+    byDay.push(pct(c, hs.length));
+    total += c;
+  }
+  return {
+    n,
+    overall: pct(total, hs.length * n),
+    byHabit: Object.fromEntries(hs.map(h => [h.id, pct(perHabit[h.id], n)])),
+    byDay
+  };
+}
+
+function donut(p) {
+  const r = 26, C = 2 * Math.PI * r;
+  return `<svg viewBox="0 0 64 64" width="64" height="64">
+    <circle cx="32" cy="32" r="${r}" fill="none" stroke="#d4d4d0" stroke-width="7"/>
+    <circle cx="32" cy="32" r="${r}" fill="none" stroke="#1f2328" stroke-width="7"
+      stroke-dasharray="${C * p / 100} ${C}" transform="rotate(-90 32 32)"/>
+  </svg><span>${fmt(p)}</span>`;
+}
+
+function renderHeader() {
+  const y = sel.getFullYear(), m = sel.getMonth();
+  document.getElementById('year').textContent = y;
+  document.getElementById('mname').textContent = MONTHS[m];
+  document.getElementById('donut').innerHTML = donut(stats(y, m).overall);
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+}
+
+function renderToday() {
+  const y = sel.getFullYear(), m = sel.getMonth(), d = sel.getDate(), k = dkey(y, m, d);
+  const hs = state.habits;
+  const done = hs.filter(h => isOn(k, h.id)).length, p = pct(done, hs.length);
+  const isToday = sameDay(sel, new Date());
+  let h = `<div class="daybar">
+      <button class="icon-btn" data-act="day" data-v="-1" aria-label="前の日">‹</button>
+      <div class="d">${m + 1}月${d}日（${'日月火水木金土'[sel.getDay()]}）
+        <small>${isToday ? '今日' : '<a href="#" data-act="today">今日に戻る</a>'}</small></div>
+      <button class="icon-btn" data-act="day" data-v="1" aria-label="次の日">›</button>
+    </div>
+    <div class="sum"><span>${done}/${hs.length}</span><div class="progress"><i style="width:${p}%"></i></div>
+      <b>${fmt(p)}</b><button class="link" data-tab="settings">＋ 習慣を編集</button></div>
+    <div class="chart" id="chart" role="img" aria-label="日ごとの達成率のグラフ"></div>`;
+  if (!hs.length) return h + `<p class="note">「習慣を編集」から習慣を追加してください。</p>`;
+  // 朝と夜を左右2列に。行数をそろえて高さを均等にする
+  const am = hs.filter(x => x.group === 'am'), pm = hs.filter(x => x.group !== 'am');
+  const rows = Math.max(am.length, pm.length);
+  const col = (list, g, label) => `<div class="col"><h2>${label}</h2>` + list.map(x => {
+      const on = isOn(k, x.id);
+      return `<button class="item ${g}${on ? ' done' : ''}" data-act="check" data-k="${k}" data-id="${x.id}">
+        <span class="box">${on ? '✓' : ''}</span><span class="name">${esc(x.name)}</span></button>`;
+    }).join('') + '<div class="item spacer"></div>'.repeat(rows - list.length) + '</div>';
+  return h + `<div class="lists">${col(am, 'am', '朝')}${col(pm, 'pm', '夜')}</div>`;
+}
+
+// ある日の達成率（その日のチェック数 ÷ 習慣の数）
+function dayPct(dt) {
+  const k = dkey(dt.getFullYear(), dt.getMonth(), dt.getDate());
+  return pct(state.habits.filter(h => isOn(k, h.id)).length, state.habits.length);
+}
+const addDays = (dt, n) => new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + n);
+
+// なめらかな曲線（単調3次補間：0%未満や100%超えにはみ出さない）
+function smoothPath(p) {
+  if (p.length === 1) return `M${p[0][0]} ${p[0][1]}`;
+  const n = p.length, dx = [], m = [], t = [];
+  for (let i = 0; i < n - 1; i++) { dx[i] = p[i + 1][0] - p[i][0]; m[i] = (p[i + 1][1] - p[i][1]) / dx[i]; }
+  t[0] = m[0]; t[n - 1] = m[n - 2];
+  for (let i = 1; i < n - 1; i++)
+    t[i] = m[i - 1] * m[i] <= 0 ? 0 : 3 * (dx[i - 1] + dx[i]) / ((2 * dx[i] + dx[i - 1]) / m[i - 1] + (dx[i] + 2 * dx[i - 1]) / m[i]);
+  let d = `M${p[0][0].toFixed(1)} ${p[0][1].toFixed(1)}`;
+  for (let i = 0; i < n - 1; i++) {
+    const h = dx[i] / 3;
+    d += `C${(p[i][0] + h).toFixed(1)} ${(p[i][1] + t[i] * h).toFixed(1)} ${(p[i + 1][0] - h).toFixed(1)} ${(p[i + 1][1] - t[i + 1] * h).toFixed(1)} ${p[i + 1][0].toFixed(1)} ${p[i + 1][1].toFixed(1)}`;
+  }
+  return d;
+}
+
+// グラフに出す月の一覧：記録のある最初の月（最低でも12か月前）〜今月
+function monthList() {
+  const n0 = new Date();
+  let s = new Date(n0.getFullYear(), n0.getMonth() - 12, 1);
+  const keys = Object.keys(state.checks).sort();
+  if (keys.length) {
+    const [yy, mm] = keys[0].split('-').map(Number);
+    if (new Date(yy, mm - 1, 1) < s) s = new Date(yy, mm - 1, 1);
+  }
+  const selM = new Date(sel.getFullYear(), sel.getMonth(), 1);
+  if (selM < s) s = selM;
+  let e = new Date(n0.getFullYear(), n0.getMonth(), 1);
+  if (selM > e) e = selM;
+  const out = [];
+  for (let d = s; d <= e; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) out.push(d);
+  return out;
+}
+
+// 達成率の「波」。月をまたいでつながっていて、横にスクロールできる。1画面 ≒ 1か月
+let chartScroll = null; // 最後に見ていた横スクロール位置
+function drawChart() {
+  const el = document.getElementById('chart');
+  if (!el) return;
+  const n0 = new Date(), today = new Date(n0.getFullYear(), n0.getMonth(), n0.getDate());
+  const months = monthList(), lastM = months[months.length - 1];
+  const lastDay = new Date(lastM.getFullYear(), lastM.getMonth() + 1, 0), days = [];
+  for (let d = months[0]; d <= lastDay; d = addDays(d, 1)) days.push(d);
+  // 今日まで＋（先の日付にチェックがあれば）そこまで線を引く
+  const keys = Object.keys(state.checks).sort(), lastKey = keys[keys.length - 1];
+  let plotEnd = today;
+  if (lastKey) { const [a, b, c] = lastKey.split('-').map(Number); const ld = new Date(a, b - 1, c); if (ld > plotEnd) plotEnd = ld; }
+  const N = days.length, vals = days.map(dt => dt <= plotEnd ? dayPct(dt) : null);
+  const W = el.clientWidth, H = el.clientHeight;
+  const L = 28, R = 12, T = 22, B = 18, ph = H - T - B, px = (W - L - R) / 33.5;
+  const SW = L + (N - 1) * px + R;
+  const X = i => L + i * px, Y = p => T + ph * (1 - p / 100);
+  const md = dt => `${dt.getMonth() + 1}/${dt.getDate()}`;
+  let s = '';
+  for (const g of [0, 50, 100])
+    s += `<line x1="0" x2="${SW}" y1="${Y(g)}" y2="${Y(g)}" stroke="#e3e3e0" stroke-width="1"/>`;
+  days.forEach((dt, i) => {
+    const d = dt.getDate();
+    if (d === 1) {
+      const lbl = dt.getMonth() === 0 || i === 0 ? `${dt.getFullYear()}年${dt.getMonth() + 1}月` : `${dt.getMonth() + 1}月`;
+      s += `<line x1="${X(i) - px / 2}" x2="${X(i) - px / 2}" y1="4" y2="${T + ph}" stroke="#c9c9c5" stroke-width="1"/>
+        <text x="${X(i) + 2}" y="13" font-size="11" font-weight="600" fill="#1f2328">${lbl}</text>`;
+    }
+    if (d % 7 === 1 && d < 29) s += `<text x="${X(i)}" y="${H - 4}" text-anchor="middle" font-size="10" fill="#6b7280">${d}</text>`;
+  });
+  const si = days.findIndex(dt => sameDay(dt, sel));
+  if (si >= 0)
+    s += `<line x1="${X(si)}" x2="${X(si)}" y1="${T}" y2="${T + ph}" stroke="#9ca3af" stroke-width="1" stroke-dasharray="3 3"/>`;
+  const pts = vals.map((v, i) => v === null ? null : [X(i), Y(v)]).filter(Boolean);
+  if (pts.length) {
+    const line = smoothPath(pts);
+    s += `<path d="${line}L${pts[pts.length - 1][0]} ${Y(0)}L${pts[0][0]} ${Y(0)}Z" fill="#1f2328" fill-opacity=".08"/>
+      <path d="${line}" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    if (si >= 0 && vals[si] !== null)
+      s += `<circle cx="${X(si)}" cy="${Y(vals[si])}" r="4.5" fill="#1f2328" stroke="#f4f4f2" stroke-width="2"/>`;
+  }
+  const yax = [0, 50, 100].map(g => `<text x="${L - 6}" y="${Y(g) + 3.5}" text-anchor="end" font-size="10" fill="#6b7280">${g}</text>`).join('');
+  el.innerHTML = `<div class="sc"><svg width="${SW}" height="${H}" viewBox="0 0 ${SW} ${H}">${s}</svg></div>
+    <svg class="yax" width="${L}" height="${H}">${yax}</svg><div class="tip"></div>`;
+  const sc = el.querySelector('.sc'), tip = el.querySelector('.tip'), svg = sc.querySelector('svg');
+  // 選んだ日が見えていればスクロール位置をそのまま、見えていなければその月の頭へ
+  const visible = chartScroll !== null && si >= 0 && X(si) - chartScroll > L && X(si) - chartScroll < W - R;
+  const mi = days.findIndex(dt => dt.getFullYear() === sel.getFullYear() && dt.getMonth() === sel.getMonth());
+  // 前の月の終わりを少しだけ見せて、左にさかのぼれることがわかるようにする
+  sc.scrollLeft = visible ? chartScroll : X(mi) - L - px * 2.5;
+  chartScroll = sc.scrollLeft;
+  sc.addEventListener('scroll', () => { chartScroll = sc.scrollLeft; tip.style.display = 'none'; });
+  const idxAt = e => Math.max(0, Math.min(N - 1, Math.round((e.clientX - svg.getBoundingClientRect().left - L) / px)));
+  svg.addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch') return;
+    const i = idxAt(e), v = vals[i];
+    tip.textContent = `${md(days[i])}  ${v === null ? '—' : fmt(v)}`;
+    tip.style.left = Math.max(30, Math.min(W - 30, X(i) - sc.scrollLeft)) + 'px';
+    tip.style.top = (v === null ? T + ph : Y(v)) + 'px';
+    tip.style.display = 'block';
+  });
+  svg.addEventListener('pointerleave', () => tip.style.display = 'none');
+  svg.addEventListener('click', e => { sel = days[idxAt(e)]; render(); });
+}
+
+function renderMonth() {
+  const y = sel.getFullYear(), m = sel.getMonth(), st = stats(y, m), n = st.n, hs = ordered();
+  const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  // 日付を縦、習慣を横に。習慣名の見出しはスクロールしても上に残る
+  const chips = monthList().map(mo => {
+    const on = mo.getFullYear() === y && mo.getMonth() === m;
+    const yr = mo.getMonth() === 0 ? `<span class="yr">${mo.getFullYear()}</span>` : '';
+    return `<button class="chip${on ? ' on' : ''}" data-act="gomonth" data-y="${mo.getFullYear()}" data-m="${mo.getMonth()}">${yr}${mo.getMonth() + 1}月<small>${stats(mo.getFullYear(), mo.getMonth()).overall}%</small></button>`;
+  }).join('');
+  let h = `<div class="chips" id="chips">${chips}</div>
+    <div class="chart" id="chart" role="img" aria-label="日ごとの達成率のグラフ（横にスクロールできます）"></div>
+    <div class="legend"><span><i class="lv-r"></i>30%未満</span><span><i class="lv-o"></i>30〜49</span><span><i class="lv-y"></i>50〜79</span><span><i class="lv-g"></i>80%以上</span></div>
+    <div class="mgrid" style="--cols:${hs.length}">
+    <div class="mh"></div>` +
+    hs.map(x => `<div class="mh"><span class="${x.group}">${esc(x.name)}</span></div>`).join('') +
+    `<div class="mh"><span class="tot">達成率</span></div>`;
+  for (let d = 1; d <= n; d++) {
+    if ((d - 1) % 7 === 0) h += `<div class="wk">${d < 29 ? 'Week ' + ((d - 1) / 7 + 1) : 'Last'}</div>`;
+    const dt = new Date(y, m, d), k = dkey(y, m, d), wd = dt.getDay(), isT = sameDay(dt, today);
+    const rc = isT ? ' trow' : '';
+    h += `<div class="md${rc}" data-act="pick" data-d="${d}"><b>${d}</b><small class="${wd === 0 ? 'sun' : wd === 6 ? 'sat' : ''}">${'日月火水木金土'[wd]}</small></div>`;
+    h += hs.map(x => `<div class="mc${rc}" data-act="check" data-k="${k}" data-id="${x.id}"><i class="dot ${x.group}${isOn(k, x.id) ? ' on' : ''}"></i></div>`).join('');
+    h += dt > today && !state.checks[k] ? `<div class="mp${rc}"></div>` : `<div class="mp${rc}"><span class="pill lv-${level(st.byDay[d - 1])}">${st.byDay[d - 1]}%</span></div>`;
+  }
+  h += `<div class="mf">計</div>` + hs.map(x => `<div class="mf">${st.byHabit[x.id]}</div>`).join('') + `<div class="mf"><b>${st.overall}%</b></div></div>
+    <p class="hint">丸をタップでチェック、日付をタップでその日の画面へ。いちばん下の「計」は習慣ごとの今月の達成率（%）です。</p>`;
+  return h;
+}
+const level = p => p >= 80 ? 'g' : p >= 50 ? 'y' : p >= 30 ? 'o' : 'r';
+
+function renderSettings() {
+  const opt = g => `<option value="am"${g === 'am' ? ' selected' : ''}>朝</option><option value="pm"${g === 'pm' ? ' selected' : ''}>夜</option>`;
+  let h = '<h2 class="sec">習慣</h2>';
+  h += '<p class="note">左の ≡ をつかんで上下にドラッグすると、順番を入れ替えられます。</p><div id="editList">';
+  state.habits.forEach(x => {
+    h += `<div class="edit-row ${x.group}" data-id="${x.id}">
+      <span class="handle" aria-label="ドラッグして並べ替え">≡</span>
+      <input type="text" value="${esc(x.name)}" data-act="rename" data-id="${x.id}" aria-label="習慣の名前">
+      <select data-act="group" data-id="${x.id}" aria-label="朝か夜">${opt(x.group)}</select>
+      <button class="mini del" data-act="del" data-id="${x.id}" aria-label="削除">×</button>
+    </div>`;
+  });
+  h += '</div>';
+  h += `<form class="add" id="addForm">
+      <input type="text" name="name" placeholder="新しい習慣" required>
+      <select name="group">${opt('am')}</select>
+      <button class="btn primary">追加</button>
+    </form>
+    <h2 class="sec">バックアップ</h2>
+    <p class="note">記録はこの端末のブラウザの中に保存されています。機種変更やブラウザのデータ削除に備えて、ときどき書き出しておいてください。</p>
+    <div class="row">
+      <button class="btn" data-act="export">書き出す</button>
+      <label class="btn">読み込む<input type="file" accept="application/json,.json" data-act="import" hidden></label>
+    </div>`;
+  return h;
+}
+
+function render() {
+  renderHeader();
+  const v = document.getElementById('view');
+  v.className = tab === 'today' ? 'fit' : tab === 'month' ? 'month' : '';
+  v.innerHTML = tab === 'today' ? renderToday() : tab === 'month' ? renderMonth() : renderSettings();
+  drawChart();
+  const on = document.querySelector('#chips .chip.on');
+  if (on) on.parentElement.scrollLeft = on.offsetLeft - on.parentElement.clientWidth / 2 + on.offsetWidth / 2;
+}
+window.addEventListener('resize', drawChart);
+
+function shiftMonth(v) {
+  const y = sel.getFullYear(), m = sel.getMonth() + v;
+  sel = new Date(y, m, Math.min(sel.getDate(), daysIn(y, m)));
+}
+
+document.addEventListener('click', e => {
+  const tb = e.target.closest('[data-tab]');
+  if (tb) { tab = tb.dataset.tab; render(); document.getElementById('view').scrollTop = 0; return; }
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  if (el.tagName === 'A') e.preventDefault();
+  const { act, id, k, v } = el.dataset;
+  if (act === 'check') toggle(k, id);
+  else if (act === 'month') { shiftMonth(+v); chartScroll = null; render(); }
+  else if (act === 'gomonth') {
+    const yy = +el.dataset.y, mm = +el.dataset.m;
+    sel = new Date(yy, mm, Math.min(sel.getDate(), daysIn(yy, mm)));
+    chartScroll = null; render();
+  }
+  else if (act === 'day') { sel = new Date(sel.getFullYear(), sel.getMonth(), sel.getDate() + +v); render(); }
+  else if (act === 'today') { const n = new Date(); sel = new Date(n.getFullYear(), n.getMonth(), n.getDate()); render(); }
+  else if (act === 'pick') { sel = new Date(sel.getFullYear(), sel.getMonth(), +el.dataset.d); tab = 'today'; render(); }
+  else if (act === 'move') {
+    const a = state.habits, i = a.findIndex(x => x.id === id), j = i + +v;
+    if (j < 0 || j >= a.length) return;
+    [a[i], a[j]] = [a[j], a[i]]; save(); render();
+  }
+  else if (act === 'del') {
+    const x = state.habits.find(x => x.id === id);
+    if (!confirm(`「${x.name}」を削除しますか？\nこの習慣の過去のチェックも集計から外れます。`)) return;
+    state.habits = state.habits.filter(x => x.id !== id);
+    for (const key in state.checks) {
+      state.checks[key] = state.checks[key].filter(i => i !== id);
+      if (!state.checks[key].length) delete state.checks[key];
+    }
+    save(); render();
+  }
+  else if (act === 'export') {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `habit-tracker-${dkey(t0.getFullYear(), t0.getMonth(), t0.getDate())}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+});
+
+// 習慣の並べ替え（⋮⋮ をドラッグ。指でもマウスでも動く）
+let drag = null;
+document.addEventListener('pointerdown', e => {
+  const hd = e.target.closest('.handle');
+  if (!hd) return;
+  e.preventDefault();
+  const rows = [...document.querySelectorAll('#editList .edit-row')];
+  const row = hd.closest('.edit-row'), from = rows.indexOf(row);
+  const tops = rows.map(r => r.getBoundingClientRect().top);
+  const step = rows.length > 1 ? tops[1] - tops[0] : row.offsetHeight;
+  drag = { rows, row, from, to: from, tops, step, y0: e.clientY };
+  row.classList.add('dragging');
+  hd.setPointerCapture(e.pointerId);
+});
+document.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const { rows, row, from, step, y0 } = drag, dy = e.clientY - y0;
+  row.style.transform = `translateY(${dy}px)`;
+  const to = Math.max(0, Math.min(rows.length - 1, from + Math.round(dy / step)));
+  drag.to = to;
+  rows.forEach((r, i) => {
+    if (i === from) return;
+    const shift = from < to && i > from && i <= to ? -step : from > to && i >= to && i < from ? step : 0;
+    r.style.transform = shift ? `translateY(${shift}px)` : '';
+  });
+});
+const endDrag = () => {
+  if (!drag) return;
+  const { from, to } = drag;
+  drag = null;
+  if (from !== to) {
+    const [x] = state.habits.splice(from, 1);
+    state.habits.splice(to, 0, x);
+    save();
+  }
+  render();
+};
+document.addEventListener('pointerup', endDrag);
+document.addEventListener('pointercancel', endDrag);
+
+document.addEventListener('change', e => {
+  const el = e.target, { act, id } = el.dataset;
+  const x = state.habits.find(x => x.id === id);
+  if (act === 'rename' && x) { const nm = el.value.trim(); if (nm) { x.name = nm; save(); } else el.value = x.name; }
+  else if (act === 'group' && x) { x.group = el.value; save(); render(); }
+  else if (act === 'import' && el.files[0]) {
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const s = JSON.parse(r.result);
+        if (!Array.isArray(s.habits) || typeof s.checks !== 'object') throw 0;
+        if (!confirm('今のデータを、読み込んだファイルの内容で置き換えますか？')) return;
+        state = s; save(); render();
+      } catch (_) { alert('このファイルは読み込めませんでした。'); }
+    };
+    r.readAsText(el.files[0]);
+    el.value = '';
+  }
+});
+
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'addForm') return;
+  e.preventDefault();
+  const f = new FormData(e.target), name = String(f.get('name')).trim();
+  if (!name) return;
+  state.habits.push({ id: 'h' + Date.now().toString(36), name, group: f.get('group') });
+  save(); render();
+});
+
+render();
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('sw.js');
+}
+</script>
+</body>
+</html>
