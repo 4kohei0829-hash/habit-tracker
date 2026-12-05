@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>習慣トラッカー｜毎日の習慣をチェックして達成率をグラフで見える化</title>
+<meta name="description" content="朝と夜の習慣を毎日チェックするだけで、達成率を波グラフとカレンダーで見える化できる無料の習慣トラッカー。登録不要。スマホのホーム画面に追加すればアプリのように使えます。">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="習慣トラッカー">
+<meta property="og:description" content="毎日の習慣をチェックして、達成率を波グラフとカレンダーで見える化。登録不要の無料アプリ。">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#e9e9e7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -10,17 +18,21 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Habit Tracker</title>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"習慣トラッカー","applicationCategory":"LifestyleApplication","operatingSystem":"iOS, Android, Windows, macOS","inLanguage":"ja","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"description":"朝と夜の習慣を毎日チェックし、達成率を波グラフとカレンダーで見える化できる無料の習慣トラッカー。"}
+</script>
 <style>
-:root{--am:#f4c2a6;--pm:#4a8fd8;--bg:#f4f4f2;--card:#fff;--ink:#1f2328;--muted:#6b7280;--line:#e3e3e0;--alt:#f1f1ef}
+:root{--am:#f4c2a6;--pm:#4a8fd8;--bg:#f4f4f2;--bar:#e9e9e7;--card:#fff;--ink:#1f2328;--muted:#6b7280;--line:#e3e3e0;--soft:#f1f1ef;--grid:#e3e3e0;--trow:rgba(255,255,255,.65);--acc:#1f2328;--acc-ink:#fff;--sun:#c0392b;--sat:#2f6fb5}
+:root[data-dark]{--bg:#16181b;--bar:#1f2226;--card:#24272c;--ink:#e8e8e6;--muted:#9aa0a8;--line:#33373d;--soft:#2b2f34;--grid:#2e3237;--trow:rgba(255,255,255,.05);--sun:#ef8a80;--sat:#7fb0ea;color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;font-family:system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI",sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 button{font:inherit;color:inherit}
-header{background:#e9e9e7;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;display:flex;align-items:center;gap:8px;flex:none}
+a{color:inherit}
+header{background:var(--bar);padding:calc(6px + env(safe-area-inset-top)) 12px 6px;display:flex;align-items:center;gap:8px;flex:none}
 .month-nav{display:flex;align-items:center;gap:2px;flex:1}
 .icon-btn{border:0;background:none;font-size:22px;width:36px;height:36px;border-radius:50%;cursor:pointer;flex:none}
-.icon-btn:active{background:rgba(0,0,0,.08)}
+.icon-btn:active{background:rgba(127,127,127,.15)}
 .title{line-height:1.1}
 .title .y{font-size:11px;color:var(--muted)}
 .title .m{font-size:22px;font-weight:600;letter-spacing:.02em}
@@ -29,9 +41,12 @@ header{background:#e9e9e7;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;
 .donut span{position:absolute;inset:0;display:grid;place-items:center;font-size:11px;font-weight:600;font-variant-numeric:tabular-nums}
 main{flex:1;min-height:0;overflow-y:auto;padding:12px 16px;width:100%;max-width:960px;margin:0 auto}
 main.fit{display:flex;flex-direction:column;overflow:hidden;padding-top:6px;padding-bottom:8px}
-.tabs{flex:none;display:flex;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.ad{flex:none;display:flex;justify-content:center;align-items:center;padding:3px 0;background:var(--bar);border-top:1px solid var(--line);min-height:56px;overflow:hidden}
+.ad[hidden]{display:none}
+.ad-ph{width:320px;height:50px;border:1px dashed var(--muted);color:var(--muted);display:grid;place-items:center;font-size:12px;border-radius:6px}
+.tabs{flex:none;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .tabs button{flex:1;border:0;background:none;padding:12px 0;font-size:14px;color:var(--muted);cursor:pointer}
-.tabs button.on{color:var(--ink);font-weight:600;box-shadow:inset 0 2px 0 var(--ink)}
+.tabs button.on{color:var(--ink);font-weight:600;box-shadow:inset 0 2px 0 var(--acc)}
 
 /* today */
 .daybar{display:flex;align-items:center;justify-content:space-between;flex:none}
@@ -41,135 +56,257 @@ main.fit{display:flex;flex-direction:column;overflow:hidden;padding-top:6px;padd
 .sum .progress{flex:1}
 .sum b{color:var(--ink);font-weight:600}
 .progress{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
-.progress i{display:block;height:100%;background:var(--ink);transition:width .2s}
-.link{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-size:12px;cursor:pointer}
+.progress i{display:block;height:100%;background:var(--acc);transition:width .2s}
+.link{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 12px;font-size:12px;cursor:pointer}
 .chart{position:relative;height:clamp(100px,24vh,220px);margin:8px 0 6px;flex:none}
 .chart .sc{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
 .chart .sc::-webkit-scrollbar{display:none}
 .chart .sc svg{display:block}
-.chart .yax{position:absolute;left:0;top:0;pointer-events:none;background:linear-gradient(90deg,var(--bg) 75%,rgba(244,244,242,0))}
-.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.chip{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;display:flex;gap:6px;align-items:baseline;font-variant-numeric:tabular-nums}
-.chip small{font-size:11px;color:var(--muted)}
-.chip .yr{font-size:10px;color:var(--muted)}
-.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-.chip.on small,.chip.on .yr{color:#d1d5db}
-main.month .chart{height:150px}
-.tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-size:11px;padding:3px 7px;border-radius:6px;white-space:nowrap;transform:translate(-50%,-120%);font-variant-numeric:tabular-nums;display:none}
+.chart .yax{position:absolute;left:0;top:0;pointer-events:none;background:linear-gradient(90deg,var(--bg) 75%,transparent)}
+.gl{stroke:var(--grid);stroke-width:1}
+.ml{stroke:var(--muted);stroke-opacity:.45;stroke-width:1}
+.tx{fill:var(--muted)}
+.tb{fill:var(--ink)}
+.ta{fill:var(--acc);font-weight:700}
+.ln{fill:none;stroke:var(--acc)}
+.lnw{fill:none;stroke:var(--acc);stroke-opacity:.5}
+.ar{fill:var(--acc);fill-opacity:.1}
+.arw{fill:var(--acc);fill-opacity:.08}
+.pt{fill:var(--acc);stroke:var(--bg)}
+.gol{stroke:var(--acc);stroke-opacity:.55;stroke-width:1}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:11px;padding:3px 7px;border-radius:6px;white-space:nowrap;transform:translate(-50%,-120%);font-variant-numeric:tabular-nums;display:none}
 .lists{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;overflow-y:auto}
 .col{display:flex;flex-direction:column;gap:6px;min-height:0}
 .col h2{font-size:12px;color:var(--muted);margin:0;font-weight:600;flex:none;height:16px}
 .item{flex:1 1 0;max-height:64px;min-height:40px;display:flex;align-items:center;gap:8px;width:100%;background:var(--card);border:0;border-left:5px solid var(--am);border-radius:10px;padding:4px 8px;cursor:pointer;text-align:left;user-select:none}
 .item.pm{border-left-color:var(--pm)}
 .item.spacer{visibility:hidden}
-.box{width:22px;height:22px;border-radius:7px;border:2px solid #c4c4c0;display:grid;place-items:center;flex:none;font-weight:700;font-size:13px}
-.item.done .box{background:var(--ink);border-color:var(--ink);color:#fff}
+.box{width:22px;height:22px;border-radius:7px;border:2px solid var(--muted);opacity:.9;display:grid;place-items:center;flex:none;font-weight:700;font-size:13px}
+.item.done .box{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
 .item.done .name{color:var(--muted);text-decoration:line-through}
 .item .name{flex:1;font-size:14px;line-height:1.25}
-.sec{font-size:13px;color:var(--muted);margin:18px 0 8px;font-weight:600}
+.note{font-size:13px;color:var(--muted);line-height:1.6;margin:0 0 10px}
 
-/* month (days vertical) */
+/* month */
 main.month{padding-top:0}
-.mgrid{display:grid;font-variant-numeric:tabular-nums;grid-template-columns:34px repeat(var(--cols),minmax(0,1fr)) 46px;column-gap:2px}
-.mgrid>div{display:flex;align-items:center;justify-content:center;min-width:0}
-.mh{position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0 6px;align-items:flex-end!important}
-.mh span{writing-mode:vertical-rl;font-size:12px;line-height:1.15;padding:6px 3px;border-radius:7px;max-height:150px;overflow:hidden;letter-spacing:.04em}
-.mh span.am{background:var(--am)}
-.mh span.pm{background:var(--pm);color:#fff}
-.mh span.tot{color:var(--muted);font-size:11px}
-.wk{grid-column:1/-1;justify-content:flex-start!important;font-size:11px;font-weight:600;color:var(--muted);padding:10px 2px 4px;border-bottom:1px solid var(--line)}
-.md,.mc,.mp{height:36px;border-bottom:1px solid #ecece9}
-.md{flex-direction:column;cursor:pointer;line-height:1.05}
-.md b{font-size:14px}
-.md small{font-size:9px;color:var(--muted)}
-.md small.sat{color:#2f6fb5}.md small.sun{color:#c0392b}
-.trow{background:#fff}
-.md.trow{box-shadow:inset 3px 0 0 var(--ink)}
-.mc{cursor:pointer}
-.dot{width:20px;height:20px;border-radius:50%;border:1.5px solid #cfcfcb;display:grid;place-items:center;transition:background .12s}
-.dot.on{background:var(--ink);border-color:var(--ink)}
-.dot.on::after{content:"✓";color:#fff;font-weight:700;font-size:11px;font-style:normal}
-.pill{font-size:10.5px;font-weight:600;padding:3px 0;width:42px;text-align:center;border-radius:999px}
-.mf{font-size:10px;color:var(--muted);padding:10px 0 4px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;display:flex;gap:6px;align-items:baseline;font-variant-numeric:tabular-nums}
+.chip small,.chip .yr{font-size:11px;color:var(--muted)}
+.chip.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.chip.on small,.chip.on .yr{color:inherit;opacity:.75}
+.cal{background:var(--card);border-radius:12px;padding:4px 10px 10px;margin-top:6px;touch-action:pan-y}
+.cal-h{display:flex;align-items:center;justify-content:space-between}
+.cal-t{position:relative;font-weight:600;font-size:15px;padding:6px 12px;border-radius:8px;cursor:pointer}
+.cal-t input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}
+.cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-variant-numeric:tabular-nums}
+.cal-w{font-size:10px;color:var(--muted);padding:2px 0}
+.cal-w.sun{color:var(--sun)}.cal-w.sat{color:var(--sat)}
+.cal-d{height:36px;border:0;border-radius:8px;background:var(--soft);font-size:13px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;padding:0}
+.cal-d small{font-size:9px;opacity:.6}
+.cal-d.fut{background:none;color:var(--muted);opacity:.6}
+.cal-d.today{box-shadow:inset 0 0 0 2px var(--ink)}
+.cal-d.sel{background:var(--acc)!important;color:var(--acc-ink)!important;opacity:1}
+.lv-r,.lv-o,.lv-y,.lv-g{color:#1f2328}
 .lv-r{background:#f5c4bf}.lv-o{background:#f8d3a3}.lv-y{background:#f3e49a}.lv-g{background:#b6dfbd}
 .legend{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;font-size:11px;color:var(--muted);padding-top:10px;flex:none}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
-/* (old horizontal table styles below are unused) */
-.grid-wrap{overflow-x:auto;background:#fff;border-radius:12px;border:1px solid var(--line)}
-table{border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
-th,td{border:1px solid var(--line);text-align:center;padding:0;height:34px;min-width:30px}
-thead th{background:#fafaf8;font-weight:500}
-th.alt,td.alt{background:var(--alt)}
-.h{position:sticky;left:0;z-index:1;text-align:left;padding:0 8px;min-width:128px;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#e9e9e7}
-td.h.am{background:var(--am)}
-td.h.pm{background:var(--pm);color:#fff}
-td.c{cursor:pointer}
-td.c.on{background:var(--ink);color:#fff}
-td.c.on::after{content:"✓";font-weight:700}
-th.day{cursor:pointer}
-th.today{background:var(--ink);color:#fff}
-td.r{min-width:56px;font-weight:600}
-tr.prog td{font-size:11px;color:var(--muted);height:30px}
-.hint{font-size:12px;color:var(--muted);margin:8px 2px}
+.mgrid{display:grid;font-variant-numeric:tabular-nums;grid-template-columns:34px repeat(var(--cols),minmax(0,1fr)) 46px;column-gap:2px;position:relative;z-index:0;margin-top:4px}
+.mgrid>div{display:flex;align-items:center;justify-content:center;min-width:0}
+.mwave{position:absolute;left:0;top:0;z-index:-1;pointer-events:none}
+.mh{position:sticky;top:0;z-index:2;background:var(--bg);box-shadow:-2px 0 0 var(--bg),2px 0 0 var(--bg);padding:8px 0 6px;align-items:flex-end!important}
+.mh span{writing-mode:vertical-rl;font-size:12px;line-height:1.15;padding:6px 3px;border-radius:7px;max-height:150px;overflow:hidden;letter-spacing:.04em}
+.mh span.am{background:var(--am);color:#1f2328}
+.mh span.pm{background:var(--pm);color:#fff}
+.mh span.tot{color:var(--muted);font-size:11px}
+.wk{grid-column:1/-1;justify-content:flex-start!important;font-size:11px;font-weight:600;color:var(--muted);padding:10px 2px 4px;border-bottom:1px solid var(--line)}
+.md,.mc,.mp{height:36px;border-bottom:1px solid var(--line)}
+.md{flex-direction:column;cursor:pointer;line-height:1.05}
+.md b{font-size:14px}
+.md small{font-size:9px;color:var(--muted)}
+.md small.sat{color:var(--sat)}.md small.sun{color:var(--sun)}
+.trow{background:var(--trow)}
+.md.trow{box-shadow:inset 3px 0 0 var(--acc)}
+.mc{cursor:pointer}
+.dot{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--muted);opacity:.85;display:grid;place-items:center;transition:background .12s}
+.dot.on{background:var(--acc);border-color:var(--acc);opacity:1}
+.dot.on::after{content:"✓";color:var(--acc-ink);font-weight:700;font-size:11px;font-style:normal}
+.pill{font-size:10.5px;font-weight:600;padding:3px 0;width:42px;text-align:center;border-radius:999px}
+.mf{font-size:10px;color:var(--muted);padding:10px 0 4px}
+.hint{font-size:12px;color:var(--muted);margin:8px 2px;line-height:1.6}
 
 /* settings */
-.edit-row{display:flex;gap:6px;align-items:center;background:#fff;padding:8px;border-radius:10px;margin-bottom:8px;border-left:6px solid var(--am)}
+.sec{font-size:13px;color:var(--muted);margin:18px 0 8px;font-weight:600}
+.sec:first-child{margin-top:4px}
+.card{background:var(--card);border-radius:12px;padding:4px 12px;margin-bottom:8px}
+.field{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;font-size:14px}
+.field+.field{border-top:1px solid var(--line)}
+.field>label,.field>span{flex:none}
+.field>input[type=text]{text-align:right;max-width:60%}
+.field.col{flex-direction:column;align-items:stretch;gap:8px}
+.seg{display:flex;background:var(--soft);border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:none;padding:7px 4px;border-radius:8px;font-size:13px;cursor:pointer;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.swatches{display:flex;gap:12px;flex-wrap:wrap}
+.sw{width:32px;height:32px;border-radius:50%;border:0;cursor:pointer;box-shadow:0 0 0 2px var(--card),0 0 0 4px transparent}
+.sw.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
+.edit-row{display:flex;gap:6px;align-items:center;background:var(--card);padding:8px;border-radius:10px;margin-bottom:8px;border-left:6px solid var(--am);transition:transform .15s}
 .edit-row.pm{border-left-color:var(--pm)}
-.edit-row{transition:transform .15s}
-.edit-row.dragging{transition:none;position:relative;z-index:3;box-shadow:0 6px 18px rgba(0,0,0,.18)}
-.handle{touch-action:none;cursor:grab;color:#9ca3af;font-size:22px;line-height:1;width:32px;height:40px;display:grid;place-items:center;margin-left:-4px;user-select:none;-webkit-user-select:none;flex:none}
+.edit-row.dragging{transition:none;position:relative;z-index:3;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.handle{touch-action:none;cursor:grab;color:var(--muted);font-size:22px;line-height:1;width:32px;height:40px;display:grid;place-items:center;margin-left:-4px;user-select:none;-webkit-user-select:none;flex:none}
 .dragging .handle{cursor:grabbing}
-input[type=text],select{font-size:16px;padding:8px;border:1px solid var(--line);border-radius:8px;background:#fff;min-width:0}
+input[type=text],select{font-size:16px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);min-width:0;font-family:inherit}
 input[type=text]{flex:1}
-.mini{border:1px solid var(--line);background:#fff;border-radius:8px;width:36px;height:38px;cursor:pointer;flex:none}
-.mini:disabled{opacity:.3}
+.mini{border:1px solid var(--line);background:var(--card);border-radius:8px;width:36px;height:38px;cursor:pointer;flex:none}
 .mini.del{color:#c0392b}
 .add{display:flex;gap:6px;margin-top:12px}
-.btn{display:inline-block;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:14px;cursor:pointer}
-.btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
-.row{display:flex;gap:8px;flex-wrap:wrap}
-.note{font-size:13px;color:var(--muted);line-height:1.6;margin:0 0 10px}
-.center{text-align:center;margin-top:12px}
+.btn{display:inline-block;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:14px;cursor:pointer;text-decoration:none}
+.btn.primary{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.btn.danger{color:#c0392b}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ok{color:#2e7d5b;font-weight:600}
+.menu{background:var(--card);border-radius:12px;overflow:hidden;margin:4px 0 14px}
+.mi{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:14px;font-size:15px;text-align:left;cursor:pointer}
+.mi+.mi{border-top:1px solid var(--line)}
+.mi:active{background:var(--soft)}
+.mi .v{margin-left:auto;color:var(--muted);font-size:13px;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.mi .chev{color:var(--muted);font-size:18px;line-height:1}
+.dotc{display:inline-block;width:12px;height:12px;border-radius:50%;flex:none}
+.subh{margin:-4px 0 0 -8px}
+.back{border:0;background:none;font-size:15px;padding:8px;cursor:pointer;color:var(--muted)}
+.subt{font-size:22px;margin:2px 0 12px}
+.ver{font-size:12px;color:var(--muted)}
+
+@keyframes inL{from{transform:translateX(36px);opacity:.3}to{transform:none;opacity:1}}
+@keyframes inR{from{transform:translateX(-36px);opacity:.3}to{transform:none;opacity:1}}
+main.inL{animation:inL .18s ease-out}
+main.inR{animation:inR .18s ease-out}
 </style>
 </head>
 <body>
+<noscript>
+  <h1>習慣トラッカー</h1>
+  <p>朝と夜の習慣を毎日チェックし、達成率を波グラフとカレンダーで見える化できる無料のアプリです。JavaScript を有効にしてご利用ください。</p>
+  <p><a href="about.html">使い方・プライバシーポリシー</a></p>
+</noscript>
 <header>
   <div class="month-nav">
-    <button class="icon-btn" data-act="month" data-v="-1" aria-label="前の月">‹</button>
+    <button class="icon-btn" data-act="month" data-v="-1" id="hPrev">‹</button>
     <div class="title"><div class="y" id="year"></div><div class="m" id="mname"></div></div>
-    <button class="icon-btn" data-act="month" data-v="1" aria-label="次の月">›</button>
+    <button class="icon-btn" data-act="month" data-v="1" id="hNext">›</button>
   </div>
   <div class="donut" id="donut"></div>
 </header>
 <main id="view"></main>
+<div class="ad" id="ad" hidden></div>
 <nav class="tabs">
-  <button data-tab="today">今日</button>
-  <button data-tab="month">月間</button>
-  <button data-tab="settings">習慣の編集</button>
+  <button data-tab="today"></button>
+  <button data-tab="month"></button>
+  <button data-tab="settings"></button>
 </nav>
 <script>
+// ===== 公開前にここを埋める =====
+const CONFIG = {
+  adsenseClient: '',  // Google AdSense のパブリッシャーID（例: 'ca-pub-1234567890123456'）。空なら広告は出ない
+  adsenseSlot: '',    // 広告ユニットのID（例: '1234567890'）
+  paymentLink: '',    // Stripe の Payment Link の URL。空なら「準備中」
+  price: '¥300（買い切り）',
+  unlockHash: ''      // 広告解除コードの SHA-256（コードそのものは書かない）
+};
+const VERSION = '1.2.0';
+
 const KEY = 'habit-tracker-v1';
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MON_S = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const DEFAULT_HABITS = [
   ['5:00起床','am'],['水を飲む','am'],['10分くらい散歩','am'],['シャワーを浴びる','am'],['朝食','am'],['勉強','am'],
   ['ジム','pm'],['勉強','pm'],['明日の予定を立てる','pm'],['元の状態で1日を終える','pm']
 ].map(([name, group], i) => ({ id: 'd' + i, name, group }));
+const DEFAULT_SETTINGS = { name: '', goal: 80, theme: 'mono', mode: 'system', lang: 'ja', weekStart: 0, adFree: false };
+// テーマカラー：[ライト用, ダーク用]
+const THEMES = {
+  mono: ['#1f2328', '#e8e8e6'], indigo: ['#2f5d9e', '#8fb3ea'], green: ['#2e7d5b', '#74c9a0'],
+  red: ['#b8434b', '#ef9298'], purple: ['#6b4fa0', '#b9a3e6'], orange: ['#b8621a', '#f2a868']
+};
+const IS_LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+
+// ===== ことば（日本語 / English） =====
+const L = {
+  ja: {
+    tabToday: '今日', tabMonth: '月間', tabSettings: '設定', am: '朝', pm: '夜',
+    wd: ['日','月','火','水','木','金','土'],
+    dayTitle: (m, d, i) => `${m + 1}月${d}日（${'日月火水木金土'[i]}）`,
+    greet: (h, n) => (h < 11 ? 'おはようございます' : h < 18 ? 'こんにちは' : 'こんばんは') + (n ? `、${n}さん` : ''),
+    backToday: '今日に戻る', noHabits: '「設定」から習慣を追加してください。',
+    chartAria: '日ごとの達成率のグラフ（横にスクロールできます）',
+    lg: ['30%未満', '30〜49', '50〜79', '80%以上'], rate: '達成率', total: '計',
+    monthHint: '丸をタップでチェック、日付をタップでその日の画面へ。うすい線は日ごとの達成率（左端0%〜右端100%）、点線は目標です。いちばん下の「計」は習慣ごとの今月の達成率（%）です。',
+    monShort: m => `${m + 1}月`, monLong: (y, m) => `${y}年${m + 1}月`, calJump: '年月を選んでジャンプ',
+    prevM: '前の月', nextM: '次の月', prevD: '前の日', nextD: '次の日',
+    profile: 'プロフィール', name: '名前', namePh: 'ニックネーム', goal: '目標達成率',
+    habits: '習慣', dragNote: '左の ≡ をつかんで上下にドラッグすると、順番を入れ替えられます。', newHabit: '新しい習慣', add: '追加', del: '削除',
+    display: '表示', themeColor: 'テーマカラー', mode: '外観', modes: { system: '端末に合わせる', light: 'ライト', dark: 'ダーク' },
+    lang: '言語', weekStart: '週の始まり（カレンダー）', sunday: '日曜', monday: '月曜',
+    premium: '広告を消す', premiumNote: p => `購入すると、この端末で広告が表示されなくなります。${p}`, buy: '購入する',
+    codeHave: '購入済みの方（機種変更など）は解除コードを入力してください。', codePh: '解除コード', apply: '適用',
+    adFreeOn: '✓ 広告なしで利用中です。ご購入ありがとうございます。', testToggle: '（テスト用）広告なしを切り替え',
+    codeBad: 'コードが正しくありません。', thanks: 'ありがとうございます！広告を非表示にしました。', notReady: '購入はまだ準備中です。',
+    adSpace: '広告スペース（テスト表示）',
+    data: 'データ', backupNote: '記録はこの端末のブラウザの中に保存されています。機種変更やブラウザのデータ削除に備えて、ときどき書き出しておいてください。',
+    export: '書き出す', import: '読み込む', resetAll: 'すべての記録を消去',
+    confirmReset: 'すべてのチェック記録を消去しますか？\n習慣の一覧と設定はそのまま残ります。この操作は取り消せません。',
+    notSet: '名前未設定', goalShort: g => `目標 ${g}%`, count: n => `${n}件`, active: '有効',
+    about: 'このアプリについて', aboutLink: '使い方・プライバシーポリシー', version: 'バージョン',
+    delConfirm: n => `「${n}」を削除しますか？\nこの習慣の過去のチェックも集計から外れます。`,
+    importConfirm: '今のデータを、読み込んだファイルの内容で置き換えますか？', importFail: 'このファイルは読み込めませんでした。'
+  },
+  en: {
+    tabToday: 'Today', tabMonth: 'Month', tabSettings: 'Settings', am: 'Morning', pm: 'Night',
+    wd: ['Su','Mo','Tu','We','Th','Fr','Sa'],
+    dayTitle: (m, d, i) => `${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][i]}, ${MON_S[m]} ${d}`,
+    greet: (h, n) => (h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + (n ? `, ${n}` : ''),
+    backToday: 'Back to today', noHabits: 'Add habits in Settings.',
+    chartAria: 'Daily completion chart (scrolls sideways)',
+    lg: ['under 30%', '30–49', '50–79', '80%+'], rate: 'Rate', total: 'Total',
+    monthHint: 'Tap a circle to check it, tap a date to open that day. The faint line is the daily rate (left 0% – right 100%); the dotted line is your goal. The bottom “Total” row is each habit\'s rate this month (%).',
+    monShort: m => MON_S[m], monLong: (y, m) => `${MON_S[m]} ${y}`, calJump: 'Pick a month to jump to',
+    prevM: 'Previous month', nextM: 'Next month', prevD: 'Previous day', nextD: 'Next day',
+    profile: 'Profile', name: 'Name', namePh: 'Nickname', goal: 'Daily goal',
+    habits: 'Habits', dragNote: 'Drag the ≡ handle up or down to reorder.', newHabit: 'New habit', add: 'Add', del: 'Delete',
+    display: 'Appearance', themeColor: 'Accent color', mode: 'Mode', modes: { system: 'System', light: 'Light', dark: 'Dark' },
+    lang: 'Language', weekStart: 'Week starts on (calendar)', sunday: 'Sunday', monday: 'Monday',
+    premium: 'Remove ads', premiumNote: p => `Buy once to hide ads on this device. ${p}`, buy: 'Buy',
+    codeHave: 'Already purchased (new phone, etc.)? Enter your unlock code.', codePh: 'Unlock code', apply: 'Apply',
+    adFreeOn: '✓ Ad-free is active. Thank you for your support!', testToggle: '(test) Toggle ad-free',
+    codeBad: 'That code is not valid.', thanks: 'Thank you! Ads are now hidden.', notReady: 'Purchasing is not available yet.',
+    adSpace: 'Ad space (preview)',
+    data: 'Data', backupNote: 'Your records are stored in this browser on this device. Export them now and then in case you change phones or clear browser data.',
+    export: 'Export', import: 'Import', resetAll: 'Erase all records',
+    confirmReset: 'Erase all check records?\nYour habits and settings stay. This cannot be undone.',
+    notSet: 'No name', goalShort: g => `Goal ${g}%`, count: n => `${n} habits`, active: 'Active',
+    about: 'About', aboutLink: 'How to use & privacy policy', version: 'Version',
+    delConfirm: n => `Delete “${n}”?\nIts past checks will no longer be counted.`,
+    importConfirm: 'Replace your current data with the contents of this file?', importFail: 'This file could not be read.'
+  }
+};
+const t = k => (L[S().lang] || L.ja)[k];
 
 // state.checks: { "2026-12-04": ["habitId", ...] }
 let state = load();
 let tab = 'today';
+let sub = null; // 設定の中で開いているページ（null ならトップの一覧）
 const t0 = new Date();
 let sel = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate());
 
 function load() {
-  try {
-    const s = JSON.parse(localStorage.getItem(KEY));
-    if (s && Array.isArray(s.habits) && s.checks) return s;
-  } catch (e) {}
-  return { habits: DEFAULT_HABITS, checks: {} };
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  if (!s || !Array.isArray(s.habits) || !s.checks) s = { habits: DEFAULT_HABITS, checks: {} };
+  s.settings = Object.assign({}, DEFAULT_SETTINGS, s.settings || {});
+  return s;
 }
 function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
+function S() { return state.settings; }
 
 const pad = n => String(n).padStart(2, '0');
 const dkey = (y, m, d) => `${y}-${pad(m + 1)}-${pad(d)}`;
@@ -177,10 +314,14 @@ const daysIn = (y, m) => new Date(y, m + 1, 0).getDate();
 // Excel の ROUND(x/y*100,1) と同じ
 const pct = (n, d) => d ? Math.round(n / d * 1000) / 10 : 0;
 const fmt = p => p + '%';
-const esc = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 const ordered = () => [...state.habits.filter(h => h.group === 'am'), ...state.habits.filter(h => h.group !== 'am')];
 const isOn = (k, id) => (state.checks[k] || []).includes(id);
+const level = p => p >= 80 ? 'g' : p >= 50 ? 'y' : p >= 30 ? 'o' : 'r';
+const todayDate = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
+const keyDate = k => { const [a, b, c] = k.split('-').map(Number); return new Date(a, b - 1, c); };
+const addDays = (dt, n) => new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + n);
 
 function toggle(k, id) {
   const a = state.checks[k] || [];
@@ -210,12 +351,39 @@ function stats(y, m) {
     byDay
   };
 }
+function dayPct(dt) {
+  const k = dkey(dt.getFullYear(), dt.getMonth(), dt.getDate());
+  return pct(state.habits.filter(h => isOn(k, h.id)).length, state.habits.length);
+}
+// 今日まで＋（先の日付にチェックがあれば）そこまで線を引く
+function plotEndDate() {
+  const today = todayDate(), keys = Object.keys(state.checks).sort();
+  const ld = keys.length ? keyDate(keys[keys.length - 1]) : today;
+  return ld > today ? ld : today;
+}
+function firstDate() {
+  const keys = Object.keys(state.checks).sort();
+  return keys.length ? keyDate(keys[0]) : null;
+}
+
+// ===== テーマ（色・ダークモード・言語） =====
+const mq = matchMedia('(prefers-color-scheme: dark)');
+mq.addEventListener?.('change', () => render());
+function applyTheme() {
+  const st = S(), dark = st.mode === 'dark' || (st.mode === 'system' && mq.matches), r = document.documentElement;
+  r.toggleAttribute('data-dark', dark);
+  const [l, d] = THEMES[st.theme] || THEMES.mono;
+  r.style.setProperty('--acc', dark ? d : l);
+  r.style.setProperty('--acc-ink', dark ? '#16181b' : '#fff');
+  r.lang = st.lang;
+  document.querySelector('meta[name=theme-color]').content = dark ? '#1f2226' : '#e9e9e7';
+}
 
 function donut(p) {
   const r = 26, C = 2 * Math.PI * r;
-  return `<svg viewBox="0 0 64 64" width="64" height="64">
-    <circle cx="32" cy="32" r="${r}" fill="none" stroke="#d4d4d0" stroke-width="7"/>
-    <circle cx="32" cy="32" r="${r}" fill="none" stroke="#1f2328" stroke-width="7"
+  return `<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
+    <circle cx="32" cy="32" r="${r}" fill="none" style="stroke:var(--line)" stroke-width="7"/>
+    <circle cx="32" cy="32" r="${r}" fill="none" style="stroke:var(--acc)" stroke-width="7"
       stroke-dasharray="${C * p / 100} ${C}" transform="rotate(-90 32 32)"/>
   </svg><span>${fmt(p)}</span>`;
 }
@@ -225,7 +393,10 @@ function renderHeader() {
   document.getElementById('year').textContent = y;
   document.getElementById('mname').textContent = MONTHS[m];
   document.getElementById('donut').innerHTML = donut(stats(y, m).overall);
-  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  document.getElementById('hPrev').setAttribute('aria-label', t('prevM'));
+  document.getElementById('hNext').setAttribute('aria-label', t('nextM'));
+  const names = { today: t('tabToday'), month: t('tabMonth'), settings: t('tabSettings') };
+  document.querySelectorAll('.tabs button').forEach(b => { b.textContent = names[b.dataset.tab]; b.classList.toggle('on', b.dataset.tab === tab); });
 }
 
 function renderToday() {
@@ -234,15 +405,15 @@ function renderToday() {
   const done = hs.filter(h => isOn(k, h.id)).length, p = pct(done, hs.length);
   const isToday = sameDay(sel, new Date());
   let h = `<div class="daybar">
-      <button class="icon-btn" data-act="day" data-v="-1" aria-label="前の日">‹</button>
-      <div class="d">${m + 1}月${d}日（${'日月火水木金土'[sel.getDay()]}）
-        <small>${isToday ? '今日' : '<a href="#" data-act="today">今日に戻る</a>'}</small></div>
-      <button class="icon-btn" data-act="day" data-v="1" aria-label="次の日">›</button>
+      <button class="icon-btn" data-act="day" data-v="-1" aria-label="${t('prevD')}">‹</button>
+      <div class="d">${t('dayTitle')(m, d, sel.getDay())}
+        <small>${isToday ? esc(t('greet')(new Date().getHours(), S().name)) : `<a href="#" data-act="today">${t('backToday')}</a>`}</small></div>
+      <button class="icon-btn" data-act="day" data-v="1" aria-label="${t('nextD')}">›</button>
     </div>
     <div class="sum"><span>${done}/${hs.length}</span><div class="progress"><i style="width:${p}%"></i></div>
-      <b>${fmt(p)}</b><button class="link" data-tab="settings">＋ 習慣を編集</button></div>
-    <div class="chart" id="chart" role="img" aria-label="日ごとの達成率のグラフ"></div>`;
-  if (!hs.length) return h + `<p class="note">「習慣を編集」から習慣を追加してください。</p>`;
+      <b>${fmt(p)}</b><button class="link" data-tab="settings">${t('tabSettings')}</button></div>
+    <div class="chart" id="chart" role="img" aria-label="${t('chartAria')}"></div>`;
+  if (!hs.length) return h + `<p class="note">${t('noHabits')}</p>`;
   // 朝と夜を左右2列に。行数をそろえて高さを均等にする
   const am = hs.filter(x => x.group === 'am'), pm = hs.filter(x => x.group !== 'am');
   const rows = Math.max(am.length, pm.length);
@@ -251,28 +422,22 @@ function renderToday() {
       return `<button class="item ${g}${on ? ' done' : ''}" data-act="check" data-k="${k}" data-id="${x.id}">
         <span class="box">${on ? '✓' : ''}</span><span class="name">${esc(x.name)}</span></button>`;
     }).join('') + '<div class="item spacer"></div>'.repeat(rows - list.length) + '</div>';
-  return h + `<div class="lists">${col(am, 'am', '朝')}${col(pm, 'pm', '夜')}</div>`;
+  return h + `<div class="lists">${col(am, 'am', t('am'))}${col(pm, 'pm', t('pm'))}</div>`;
 }
 
-// ある日の達成率（その日のチェック数 ÷ 習慣の数）
-function dayPct(dt) {
-  const k = dkey(dt.getFullYear(), dt.getMonth(), dt.getDate());
-  return pct(state.habits.filter(h => isOn(k, h.id)).length, state.habits.length);
-}
-const addDays = (dt, n) => new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + n);
-
-// なめらかな曲線（単調3次補間：0%未満や100%超えにはみ出さない）
-function smoothPath(p) {
-  if (p.length === 1) return `M${p[0][0]} ${p[0][1]}`;
-  const n = p.length, dx = [], m = [], t = [];
+// なめらかな曲線（単調3次補間：0%未満や100%超えにはみ出さない）。swap=true は縦向き（p を [y, x] で渡す）
+function smoothPath(p, swap) {
+  const P = (a, b) => swap ? `${b.toFixed(1)} ${a.toFixed(1)}` : `${a.toFixed(1)} ${b.toFixed(1)}`;
+  if (p.length === 1) return `M${P(p[0][0], p[0][1])}`;
+  const n = p.length, dx = [], m = [], tg = [];
   for (let i = 0; i < n - 1; i++) { dx[i] = p[i + 1][0] - p[i][0]; m[i] = (p[i + 1][1] - p[i][1]) / dx[i]; }
-  t[0] = m[0]; t[n - 1] = m[n - 2];
+  tg[0] = m[0]; tg[n - 1] = m[n - 2];
   for (let i = 1; i < n - 1; i++)
-    t[i] = m[i - 1] * m[i] <= 0 ? 0 : 3 * (dx[i - 1] + dx[i]) / ((2 * dx[i] + dx[i - 1]) / m[i - 1] + (dx[i] + 2 * dx[i - 1]) / m[i]);
-  let d = `M${p[0][0].toFixed(1)} ${p[0][1].toFixed(1)}`;
+    tg[i] = m[i - 1] * m[i] <= 0 ? 0 : 3 * (dx[i - 1] + dx[i]) / ((2 * dx[i] + dx[i - 1]) / m[i - 1] + (dx[i] + 2 * dx[i - 1]) / m[i]);
+  let d = `M${P(p[0][0], p[0][1])}`;
   for (let i = 0; i < n - 1; i++) {
     const h = dx[i] / 3;
-    d += `C${(p[i][0] + h).toFixed(1)} ${(p[i][1] + t[i] * h).toFixed(1)} ${(p[i + 1][0] - h).toFixed(1)} ${(p[i + 1][1] - t[i + 1] * h).toFixed(1)} ${p[i + 1][0].toFixed(1)} ${p[i + 1][1].toFixed(1)}`;
+    d += `C${P(p[i][0] + h, p[i][1] + tg[i] * h)} ${P(p[i + 1][0] - h, p[i + 1][1] - tg[i + 1] * h)} ${P(p[i + 1][0], p[i + 1][1])}`;
   }
   return d;
 }
@@ -281,11 +446,8 @@ function smoothPath(p) {
 function monthList() {
   const n0 = new Date();
   let s = new Date(n0.getFullYear(), n0.getMonth() - 12, 1);
-  const keys = Object.keys(state.checks).sort();
-  if (keys.length) {
-    const [yy, mm] = keys[0].split('-').map(Number);
-    if (new Date(yy, mm - 1, 1) < s) s = new Date(yy, mm - 1, 1);
-  }
+  const f = firstDate();
+  if (f && new Date(f.getFullYear(), f.getMonth(), 1) < s) s = new Date(f.getFullYear(), f.getMonth(), 1);
   const selM = new Date(sel.getFullYear(), sel.getMonth(), 1);
   if (selM < s) s = selM;
   let e = new Date(n0.getFullYear(), n0.getMonth(), 1);
@@ -295,60 +457,55 @@ function monthList() {
   return out;
 }
 
-// 達成率の「波」。月をまたいでつながっていて、横にスクロールできる。1画面 ≒ 1か月
-let chartScroll = null; // 最後に見ていた横スクロール位置
+// 「今日」の波グラフ。月をまたいでつながっていて、横にスクロールできる。1画面 ≒ 1か月
+let chartScroll = null;
 function drawChart() {
   const el = document.getElementById('chart');
   if (!el) return;
-  const n0 = new Date(), today = new Date(n0.getFullYear(), n0.getMonth(), n0.getDate());
   const months = monthList(), lastM = months[months.length - 1];
   const lastDay = new Date(lastM.getFullYear(), lastM.getMonth() + 1, 0), days = [];
   for (let d = months[0]; d <= lastDay; d = addDays(d, 1)) days.push(d);
-  // 今日まで＋（先の日付にチェックがあれば）そこまで線を引く
-  const keys = Object.keys(state.checks).sort(), lastKey = keys[keys.length - 1];
-  let plotEnd = today;
-  if (lastKey) { const [a, b, c] = lastKey.split('-').map(Number); const ld = new Date(a, b - 1, c); if (ld > plotEnd) plotEnd = ld; }
+  const plotEnd = plotEndDate(), goal = S().goal;
   const N = days.length, vals = days.map(dt => dt <= plotEnd ? dayPct(dt) : null);
   const W = el.clientWidth, H = el.clientHeight;
-  const L = 28, R = 12, T = 22, B = 18, ph = H - T - B, px = (W - L - R) / 33.5;
-  const SW = L + (N - 1) * px + R;
-  const X = i => L + i * px, Y = p => T + ph * (1 - p / 100);
+  const Lm = 28, R = 12, T = 22, B = 18, ph = H - T - B, px = (W - Lm - R) / 33.5;
+  const SW = Lm + (N - 1) * px + R;
+  const X = i => Lm + i * px, Y = p => T + ph * (1 - p / 100);
   const md = dt => `${dt.getMonth() + 1}/${dt.getDate()}`;
   let s = '';
-  for (const g of [0, 50, 100])
-    s += `<line x1="0" x2="${SW}" y1="${Y(g)}" y2="${Y(g)}" stroke="#e3e3e0" stroke-width="1"/>`;
+  for (const g of [0, 50, 100]) s += `<line class="gl" x1="0" x2="${SW}" y1="${Y(g)}" y2="${Y(g)}"/>`;
+  if (goal) s += `<line class="gol" x1="0" x2="${SW}" y1="${Y(goal)}" y2="${Y(goal)}" stroke-dasharray="4 4"/>`;
   days.forEach((dt, i) => {
     const d = dt.getDate();
     if (d === 1) {
-      const lbl = dt.getMonth() === 0 || i === 0 ? `${dt.getFullYear()}年${dt.getMonth() + 1}月` : `${dt.getMonth() + 1}月`;
-      s += `<line x1="${X(i) - px / 2}" x2="${X(i) - px / 2}" y1="4" y2="${T + ph}" stroke="#c9c9c5" stroke-width="1"/>
-        <text x="${X(i) + 2}" y="13" font-size="11" font-weight="600" fill="#1f2328">${lbl}</text>`;
+      const lbl = dt.getMonth() === 0 || i === 0 ? t('monLong')(dt.getFullYear(), dt.getMonth()) : t('monShort')(dt.getMonth());
+      s += `<line class="ml" x1="${X(i) - px / 2}" x2="${X(i) - px / 2}" y1="4" y2="${T + ph}"/>
+        <text class="tb" x="${X(i) + 2}" y="13" font-size="11" font-weight="600">${lbl}</text>`;
     }
-    if (d % 7 === 1 && d < 29) s += `<text x="${X(i)}" y="${H - 4}" text-anchor="middle" font-size="10" fill="#6b7280">${d}</text>`;
+    if (d % 7 === 1 && d < 29) s += `<text class="tx" x="${X(i)}" y="${H - 4}" text-anchor="middle" font-size="10">${d}</text>`;
   });
   const si = days.findIndex(dt => sameDay(dt, sel));
-  if (si >= 0)
-    s += `<line x1="${X(si)}" x2="${X(si)}" y1="${T}" y2="${T + ph}" stroke="#9ca3af" stroke-width="1" stroke-dasharray="3 3"/>`;
+  if (si >= 0) s += `<line class="ml" x1="${X(si)}" x2="${X(si)}" y1="${T}" y2="${T + ph}" stroke-dasharray="3 3"/>`;
   const pts = vals.map((v, i) => v === null ? null : [X(i), Y(v)]).filter(Boolean);
   if (pts.length) {
     const line = smoothPath(pts);
-    s += `<path d="${line}L${pts[pts.length - 1][0]} ${Y(0)}L${pts[0][0]} ${Y(0)}Z" fill="#1f2328" fill-opacity=".08"/>
-      <path d="${line}" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
-    if (si >= 0 && vals[si] !== null)
-      s += `<circle cx="${X(si)}" cy="${Y(vals[si])}" r="4.5" fill="#1f2328" stroke="#f4f4f2" stroke-width="2"/>`;
+    s += `<path class="ar" d="${line}L${pts[pts.length - 1][0]} ${Y(0)}L${pts[0][0]} ${Y(0)}Z"/>
+      <path class="ln" d="${line}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    if (si >= 0 && vals[si] !== null) s += `<circle class="pt" cx="${X(si)}" cy="${Y(vals[si])}" r="4.5" stroke-width="2"/>`;
   }
-  const yax = [0, 50, 100].map(g => `<text x="${L - 6}" y="${Y(g) + 3.5}" text-anchor="end" font-size="10" fill="#6b7280">${g}</text>`).join('');
+  const yl = [0, 50, 100].filter(g => !goal || Math.abs(g - goal) >= 10);
+  let yax = yl.map(g => `<text class="tx" x="${Lm - 6}" y="${Y(g) + 3.5}" text-anchor="end" font-size="10">${g}</text>`).join('');
+  if (goal) yax += `<text class="ta" x="${Lm - 6}" y="${Y(goal) + 3.5}" text-anchor="end" font-size="10">${goal}</text>`;
   el.innerHTML = `<div class="sc"><svg width="${SW}" height="${H}" viewBox="0 0 ${SW} ${H}">${s}</svg></div>
-    <svg class="yax" width="${L}" height="${H}">${yax}</svg><div class="tip"></div>`;
+    <svg class="yax" width="${Lm}" height="${H}">${yax}</svg><div class="tip"></div>`;
   const sc = el.querySelector('.sc'), tip = el.querySelector('.tip'), svg = sc.querySelector('svg');
   // 選んだ日が見えていればスクロール位置をそのまま、見えていなければその月の頭へ
-  const visible = chartScroll !== null && si >= 0 && X(si) - chartScroll > L && X(si) - chartScroll < W - R;
+  const visible = chartScroll !== null && si >= 0 && X(si) - chartScroll > Lm && X(si) - chartScroll < W - R;
   const mi = days.findIndex(dt => dt.getFullYear() === sel.getFullYear() && dt.getMonth() === sel.getMonth());
-  // 前の月の終わりを少しだけ見せて、左にさかのぼれることがわかるようにする
-  sc.scrollLeft = visible ? chartScroll : X(mi) - L - px * 2.5;
+  sc.scrollLeft = visible ? chartScroll : X(mi) - Lm - px * 2.5;
   chartScroll = sc.scrollLeft;
   sc.addEventListener('scroll', () => { chartScroll = sc.scrollLeft; tip.style.display = 'none'; });
-  const idxAt = e => Math.max(0, Math.min(N - 1, Math.round((e.clientX - svg.getBoundingClientRect().left - L) / px)));
+  const idxAt = e => Math.max(0, Math.min(N - 1, Math.round((e.clientX - svg.getBoundingClientRect().left - Lm) / px)));
   svg.addEventListener('pointermove', e => {
     if (e.pointerType === 'touch') return;
     const i = idxAt(e), v = vals[i];
@@ -361,82 +518,216 @@ function drawChart() {
   svg.addEventListener('click', e => { sel = days[idxAt(e)]; render(); });
 }
 
+// 月間の表の裏に重ねる縦向きの波（日付の行にそって上から下へ）
+function drawMonthWave() {
+  const g = document.querySelector('.mgrid'), sv = document.getElementById('mwave');
+  if (!g || !sv) return;
+  const y = sel.getFullYear(), m = sel.getMonth(), st = stats(y, m), end = plotEndDate(), goal = S().goal;
+  const cells = [...g.querySelectorAll('.md')], mp = g.querySelector('.mp');
+  if (!cells.length || !mp) return;
+  const W = g.clientWidth, H = g.scrollHeight, x0 = 2, x1 = mp.offsetLeft - 4, XP = p => x0 + (x1 - x0) * p / 100;
+  const pts = [];
+  cells.forEach((c, i) => {
+    if (new Date(y, m, i + 1) <= end) pts.push([c.offsetTop + c.offsetHeight / 2, XP(st.byDay[i])]);
+  });
+  let s = '';
+  if (pts.length) {
+    const line = smoothPath(pts, true), a = pts[0], b = pts[pts.length - 1];
+    s += `<line class="gl" x1="${XP(100)}" x2="${XP(100)}" y1="${a[0]}" y2="${b[0]}" stroke-dasharray="2 4"/>`;
+    if (goal) s += `<line class="gol" x1="${XP(goal)}" x2="${XP(goal)}" y1="${a[0]}" y2="${b[0]}" stroke-dasharray="4 4"/>`;
+    s += `<path class="arw" d="${line}L${x0} ${b[0]}L${x0} ${a[0]}Z"/>
+      <path class="lnw" d="${line}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  }
+  sv.setAttribute('width', W); sv.setAttribute('height', H);
+  sv.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  sv.innerHTML = s;
+}
+
+// 月間の上のカレンダー。日付をタップでその日へ、年月をタップで遠い月へジャンプ
+function renderCal(y, m, st) {
+  const today = todayDate(), f = firstDate(), ws = S().weekStart, wd = t('wd');
+  let g = [0, 1, 2, 3, 4, 5, 6].map(i => { const w = (i + ws) % 7; return `<div class="cal-w${w === 0 ? ' sun' : w === 6 ? ' sat' : ''}">${wd[w]}</div>`; }).join('');
+  g += '<div></div>'.repeat((new Date(y, m, 1).getDay() - ws + 7) % 7);
+  for (let d = 1; d <= st.n; d++) {
+    const dt = new Date(y, m, d), k = dkey(y, m, d), p = st.byDay[d - 1];
+    const has = state.checks[k] || (f && dt >= f && dt <= today);
+    let c = has ? 'lv-' + level(p) : 'fut';
+    if (sameDay(dt, today)) c += ' today';
+    if (sameDay(dt, sel)) c += ' sel';
+    g += `<button class="cal-d ${c}" data-act="pick" data-d="${d}" aria-label="${t('dayTitle')(m, d, dt.getDay())}${has ? ' ' + p + '%' : ''}"><span>${d}</span>${has ? `<small>${p}</small>` : ''}</button>`;
+  }
+  return `<div class="cal" id="cal"><div class="cal-h">
+      <button class="icon-btn" data-act="month" data-v="-1" aria-label="${t('prevM')}">‹</button>
+      <label class="cal-t">${t('monLong')(y, m)} ▾<input type="month" data-act="pickmonth" value="${y}-${pad(m + 1)}" aria-label="${t('calJump')}"></label>
+      <button class="icon-btn" data-act="month" data-v="1" aria-label="${t('nextM')}">›</button>
+    </div><div class="cal-g">${g}</div></div>`;
+}
+
 function renderMonth() {
-  const y = sel.getFullYear(), m = sel.getMonth(), st = stats(y, m), n = st.n, hs = ordered();
-  const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  // 日付を縦、習慣を横に。習慣名の見出しはスクロールしても上に残る
+  const y = sel.getFullYear(), m = sel.getMonth(), st = stats(y, m), n = st.n, hs = ordered(), today = todayDate(), wd = t('wd');
   const chips = monthList().map(mo => {
     const on = mo.getFullYear() === y && mo.getMonth() === m;
     const yr = mo.getMonth() === 0 ? `<span class="yr">${mo.getFullYear()}</span>` : '';
-    return `<button class="chip${on ? ' on' : ''}" data-act="gomonth" data-y="${mo.getFullYear()}" data-m="${mo.getMonth()}">${yr}${mo.getMonth() + 1}月<small>${stats(mo.getFullYear(), mo.getMonth()).overall}%</small></button>`;
+    return `<button class="chip${on ? ' on' : ''}" data-act="gomonth" data-y="${mo.getFullYear()}" data-m="${mo.getMonth()}">${yr}${t('monShort')(mo.getMonth())}<small>${stats(mo.getFullYear(), mo.getMonth()).overall}%</small></button>`;
   }).join('');
+  const lg = t('lg');
+  // 日付を縦、習慣を横に。習慣名の見出しはスクロールしても上に残る
   let h = `<div class="chips" id="chips">${chips}</div>
-    <div class="chart" id="chart" role="img" aria-label="日ごとの達成率のグラフ（横にスクロールできます）"></div>
-    <div class="legend"><span><i class="lv-r"></i>30%未満</span><span><i class="lv-o"></i>30〜49</span><span><i class="lv-y"></i>50〜79</span><span><i class="lv-g"></i>80%以上</span></div>
+    ${renderCal(y, m, st)}
+    <div class="legend">${['r', 'o', 'y', 'g'].map((c, i) => `<span><i class="lv-${c}"></i>${lg[i]}</span>`).join('')}</div>
     <div class="mgrid" style="--cols:${hs.length}">
+    <svg class="mwave" id="mwave" aria-hidden="true"></svg>
     <div class="mh"></div>` +
     hs.map(x => `<div class="mh"><span class="${x.group}">${esc(x.name)}</span></div>`).join('') +
-    `<div class="mh"><span class="tot">達成率</span></div>`;
+    `<div class="mh"><span class="tot">${t('rate')}</span></div>`;
   for (let d = 1; d <= n; d++) {
     if ((d - 1) % 7 === 0) h += `<div class="wk">${d < 29 ? 'Week ' + ((d - 1) / 7 + 1) : 'Last'}</div>`;
-    const dt = new Date(y, m, d), k = dkey(y, m, d), wd = dt.getDay(), isT = sameDay(dt, today);
-    const rc = isT ? ' trow' : '';
-    h += `<div class="md${rc}" data-act="pick" data-d="${d}"><b>${d}</b><small class="${wd === 0 ? 'sun' : wd === 6 ? 'sat' : ''}">${'日月火水木金土'[wd]}</small></div>`;
-    h += hs.map(x => `<div class="mc${rc}" data-act="check" data-k="${k}" data-id="${x.id}"><i class="dot ${x.group}${isOn(k, x.id) ? ' on' : ''}"></i></div>`).join('');
+    const dt = new Date(y, m, d), k = dkey(y, m, d), w = dt.getDay(), rc = sameDay(dt, today) ? ' trow' : '';
+    h += `<div class="md${rc}" data-act="pick" data-d="${d}"><b>${d}</b><small class="${w === 0 ? 'sun' : w === 6 ? 'sat' : ''}">${wd[w]}</small></div>`;
+    h += hs.map(x => `<div class="mc${rc}" data-act="check" data-k="${k}" data-id="${x.id}"><i class="dot${isOn(k, x.id) ? ' on' : ''}"></i></div>`).join('');
     h += dt > today && !state.checks[k] ? `<div class="mp${rc}"></div>` : `<div class="mp${rc}"><span class="pill lv-${level(st.byDay[d - 1])}">${st.byDay[d - 1]}%</span></div>`;
   }
-  h += `<div class="mf">計</div>` + hs.map(x => `<div class="mf">${st.byHabit[x.id]}</div>`).join('') + `<div class="mf"><b>${st.overall}%</b></div></div>
-    <p class="hint">丸をタップでチェック、日付をタップでその日の画面へ。いちばん下の「計」は習慣ごとの今月の達成率（%）です。</p>`;
+  h += `<div class="mf">${t('total')}</div>` + hs.map(x => `<div class="mf">${st.byHabit[x.id]}</div>`).join('') + `<div class="mf"><b>${st.overall}%</b></div></div>
+    <p class="hint">${t('monthHint')}</p>`;
   return h;
 }
-const level = p => p >= 80 ? 'g' : p >= 50 ? 'y' : p >= 30 ? 'o' : 'r';
 
 function renderSettings() {
-  const opt = g => `<option value="am"${g === 'am' ? ' selected' : ''}>朝</option><option value="pm"${g === 'pm' ? ' selected' : ''}>夜</option>`;
-  let h = '<h2 class="sec">習慣</h2>';
-  h += '<p class="note">左の ≡ をつかんで上下にドラッグすると、順番を入れ替えられます。</p><div id="editList">';
+  const st = S();
+  const seg = (k, opts) => `<div class="seg">${opts.map(([v, l]) => `<button data-act="set" data-k="${k}" data-v="${v}" class="${String(st[k]) === String(v) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  const opt = g => `<option value="am"${g === 'am' ? ' selected' : ''}>${t('am')}</option><option value="pm"${g === 'pm' ? ' selected' : ''}>${t('pm')}</option>`;
+  const dark = document.documentElement.hasAttribute('data-dark');
+  const P = {};
+  P.profile = `<div class="card">
+    <div class="field"><label for="pfName">${t('name')}</label><input id="pfName" type="text" maxlength="20" value="${esc(st.name)}" placeholder="${t('namePh')}" data-act="set" data-k="name"></div>
+    <div class="field"><label for="pfGoal">${t('goal')}</label><select id="pfGoal" data-act="set" data-k="goal">${[50, 60, 70, 80, 90, 100].map(v => `<option value="${v}"${st.goal === v ? ' selected' : ''}>${v}%</option>`).join('')}</select></div>
+  </div>`;
+
+  let h = `<p class="note">${t('dragNote')}</p><div id="editList">`;
   state.habits.forEach(x => {
     h += `<div class="edit-row ${x.group}" data-id="${x.id}">
-      <span class="handle" aria-label="ドラッグして並べ替え">≡</span>
-      <input type="text" value="${esc(x.name)}" data-act="rename" data-id="${x.id}" aria-label="習慣の名前">
-      <select data-act="group" data-id="${x.id}" aria-label="朝か夜">${opt(x.group)}</select>
-      <button class="mini del" data-act="del" data-id="${x.id}" aria-label="削除">×</button>
+      <span class="handle" aria-hidden="true">≡</span>
+      <input type="text" value="${esc(x.name)}" data-act="rename" data-id="${x.id}" aria-label="${t('name')}">
+      <select data-act="group" data-id="${x.id}" aria-label="${t('am')}/${t('pm')}">${opt(x.group)}</select>
+      <button class="mini del" data-act="del" data-id="${x.id}" aria-label="${t('del')}">×</button>
     </div>`;
   });
-  h += '</div>';
-  h += `<form class="add" id="addForm">
-      <input type="text" name="name" placeholder="新しい習慣" required>
+  h += `</div><form class="add" id="addForm">
+      <input type="text" name="name" placeholder="${t('newHabit')}" required>
       <select name="group">${opt('am')}</select>
-      <button class="btn primary">追加</button>
-    </form>
-    <h2 class="sec">バックアップ</h2>
-    <p class="note">記録はこの端末のブラウザの中に保存されています。機種変更やブラウザのデータ削除に備えて、ときどき書き出しておいてください。</p>
-    <div class="row">
-      <button class="btn" data-act="export">書き出す</button>
-      <label class="btn">読み込む<input type="file" accept="application/json,.json" data-act="import" hidden></label>
-    </div>`;
-  return h;
+      <button class="btn primary">${t('add')}</button>
+    </form>`;
+  P.habits = h;
+
+  P.display = `<div class="card">
+    <div class="field col"><span>${t('themeColor')}</span><div class="swatches">${Object.entries(THEMES).map(([k, c]) =>
+      `<button class="sw${st.theme === k ? ' on' : ''}" style="background:${dark ? c[1] : c[0]}" data-act="theme" data-v="${k}" aria-label="${k}"></button>`).join('')}</div></div>
+    <div class="field col"><span>${t('mode')}</span>${seg('mode', Object.entries(t('modes')))}</div>
+    <div class="field col"><span>${t('lang')}</span>${seg('lang', [['ja', '日本語'], ['en', 'English']])}</div>
+    <div class="field col"><span>${t('weekStart')}</span>${seg('weekStart', [[0, t('sunday')], [1, t('monday')]])}</div>
+  </div>`;
+
+  h = `<div class="card"><div class="field col">`;
+  if (st.adFree) h += `<span class="ok">${t('adFreeOn')}</span>`;
+  else h += `<p class="note" style="margin:0">${t('premiumNote')(CONFIG.price)}</p>
+      <button class="btn primary" data-act="buy">${t('buy')}</button>
+      <p class="note" style="margin:6px 0 0">${t('codeHave')}</p>
+      <div class="row"><input type="text" id="codeIn" placeholder="${t('codePh')}" autocomplete="off"><button class="btn" data-act="redeem">${t('apply')}</button></div>`;
+  if (IS_LOCAL) h += `<button class="btn" data-act="adtest">${t('testToggle')}</button>`;
+  h += `</div></div>`;
+  P.premium = h;
+
+  P.data = `<div class="card"><div class="field col">
+      <p class="note" style="margin:0">${t('backupNote')}</p>
+      <div class="row">
+        <button class="btn" data-act="export">${t('export')}</button>
+        <label class="btn">${t('import')}<input type="file" accept="application/json,.json" data-act="import" hidden></label>
+        <button class="btn danger" data-act="reset">${t('resetAll')}</button>
+      </div></div></div>`;
+
+  P.about = `<div class="card">
+    <div class="field"><a href="about.html">${t('aboutLink')}</a><span>›</span></div>
+    <div class="field"><span>${t('version')}</span><span class="ver">${VERSION}</span></div>
+  </div>`;
+
+  // 開いているページがあればそれだけを表示
+  const title = { profile: t('profile'), habits: t('habits'), display: t('display'), premium: t('premium'), data: t('data'), about: t('about') };
+  if (sub && P[sub])
+    return `<div class="subh"><button class="back" data-act="sub" data-v="">‹ ${t('tabSettings')}</button></div>
+      <h2 class="subt">${title[sub]}</h2>${P[sub]}`;
+
+  // 設定のトップ：項目の一覧（右側に今の値）
+  const [l, d] = THEMES[st.theme] || THEMES.mono;
+  const sum = {
+    profile: esc((st.name || t('notSet')) + ' · ' + t('goalShort')(st.goal)),
+    habits: t('count')(state.habits.length),
+    display: `<i class="dotc" style="background:${dark ? d : l}"></i>${t('modes')[st.mode]} · ${st.lang === 'ja' ? '日本語' : 'English'}`,
+    premium: st.adFree ? t('active') : esc(CONFIG.price),
+    data: '',
+    about: VERSION
+  };
+  const groups = [['profile', 'habits'], ['display'], ['premium', 'data'], ['about']];
+  return groups.map(g => `<div class="menu">${g.map(k =>
+    `<button class="mi" data-act="sub" data-v="${k}"><span>${title[k]}</span><span class="v">${sum[k]}</span><span class="chev">›</span></button>`).join('')}</div>`).join('');
+}
+
+// ===== 広告 =====
+let adLoaded = false;
+function renderAd() {
+  const el = document.getElementById('ad');
+  const show = !S().adFree && (CONFIG.adsenseClient || IS_LOCAL);
+  el.hidden = !show;
+  if (!show) return;
+  if (!CONFIG.adsenseClient) { el.innerHTML = `<div class="ad-ph">${t('adSpace')}</div>`; return; }
+  if (adLoaded) return;
+  adLoaded = true;
+  const s = document.createElement('script');
+  s.async = true; s.crossOrigin = 'anonymous';
+  s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(CONFIG.adsenseClient);
+  document.head.appendChild(s);
+  el.innerHTML = `<ins class="adsbygoogle" style="display:inline-block;width:320px;height:50px" data-ad-client="${esc(CONFIG.adsenseClient)}" data-ad-slot="${esc(CONFIG.adsenseSlot)}"></ins>`;
+  (window.adsbygoogle = window.adsbygoogle || []).push({});
+}
+
+// ===== 広告解除（購入） =====
+async function sha256(s) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+async function tryUnlock(code) {
+  if (!CONFIG.unlockHash || !code || !crypto.subtle) return false;
+  if (await sha256(code.trim()) !== CONFIG.unlockHash) return false;
+  S().adFree = true; save(); render();
+  return true;
 }
 
 function render() {
+  applyTheme();
   renderHeader();
   const v = document.getElementById('view');
   v.className = tab === 'today' ? 'fit' : tab === 'month' ? 'month' : '';
   v.innerHTML = tab === 'today' ? renderToday() : tab === 'month' ? renderMonth() : renderSettings();
+  renderAd();
   drawChart();
+  drawMonthWave();
   const on = document.querySelector('#chips .chip.on');
   if (on) on.parentElement.scrollLeft = on.offsetLeft - on.parentElement.clientWidth / 2 + on.offsetWidth / 2;
 }
-window.addEventListener('resize', drawChart);
+window.addEventListener('resize', () => { drawChart(); drawMonthWave(); });
 
 function shiftMonth(v) {
   const y = sel.getFullYear(), m = sel.getMonth() + v;
   sel = new Date(y, m, Math.min(sel.getDate(), daysIn(y, m)));
 }
+function setSetting(k, v) {
+  if (k === 'goal' || k === 'weekStart') v = +v;
+  if (k === 'name') v = String(v).trim().slice(0, 20);
+  S()[k] = v; save(); render();
+}
 
 document.addEventListener('click', e => {
   const tb = e.target.closest('[data-tab]');
-  if (tb) { tab = tb.dataset.tab; render(); document.getElementById('view').scrollTop = 0; return; }
+  if (tb) { tab = tb.dataset.tab; sub = null; render(); document.getElementById('view').scrollTop = 0; return; }
   const el = e.target.closest('[data-act]');
   if (!el) return;
   if (el.tagName === 'A') e.preventDefault();
@@ -449,16 +740,14 @@ document.addEventListener('click', e => {
     chartScroll = null; render();
   }
   else if (act === 'day') { sel = new Date(sel.getFullYear(), sel.getMonth(), sel.getDate() + +v); render(); }
-  else if (act === 'today') { const n = new Date(); sel = new Date(n.getFullYear(), n.getMonth(), n.getDate()); render(); }
+  else if (act === 'today') { sel = todayDate(); render(); }
   else if (act === 'pick') { sel = new Date(sel.getFullYear(), sel.getMonth(), +el.dataset.d); tab = 'today'; render(); }
-  else if (act === 'move') {
-    const a = state.habits, i = a.findIndex(x => x.id === id), j = i + +v;
-    if (j < 0 || j >= a.length) return;
-    [a[i], a[j]] = [a[j], a[i]]; save(); render();
-  }
+  else if (act === 'sub') { sub = v || null; render(); document.getElementById('view').scrollTop = 0; }
+  else if (act === 'set' && v !== undefined) setSetting(k, v);
+  else if (act === 'theme') setSetting('theme', v);
   else if (act === 'del') {
     const x = state.habits.find(x => x.id === id);
-    if (!confirm(`「${x.name}」を削除しますか？\nこの習慣の過去のチェックも集計から外れます。`)) return;
+    if (!confirm(t('delConfirm')(x.name))) return;
     state.habits = state.habits.filter(x => x.id !== id);
     for (const key in state.checks) {
       state.checks[key] = state.checks[key].filter(i => i !== id);
@@ -466,6 +755,13 @@ document.addEventListener('click', e => {
     }
     save(); render();
   }
+  else if (act === 'reset') { if (confirm(t('confirmReset'))) { state.checks = {}; save(); render(); } }
+  else if (act === 'buy') { if (CONFIG.paymentLink) location.href = CONFIG.paymentLink; else alert(t('notReady')); }
+  else if (act === 'redeem') {
+    const inp = document.getElementById('codeIn');
+    tryUnlock(inp.value).then(ok => alert(ok ? t('thanks') : t('codeBad')));
+  }
+  else if (act === 'adtest') { S().adFree = !S().adFree; save(); render(); }
   else if (act === 'export') {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
@@ -476,7 +772,7 @@ document.addEventListener('click', e => {
   }
 });
 
-// 習慣の並べ替え（⋮⋮ をドラッグ。指でもマウスでも動く）
+// 習慣の並べ替え（≡ をドラッグ。指でもマウスでも動く）
 let drag = null;
 document.addEventListener('pointerdown', e => {
   const hd = e.target.closest('.handle');
@@ -486,7 +782,7 @@ document.addEventListener('pointerdown', e => {
   const row = hd.closest('.edit-row'), from = rows.indexOf(row);
   const tops = rows.map(r => r.getBoundingClientRect().top);
   const step = rows.length > 1 ? tops[1] - tops[0] : row.offsetHeight;
-  drag = { rows, row, from, to: from, tops, step, y0: e.clientY };
+  drag = { rows, row, from, to: from, step, y0: e.clientY };
   row.classList.add('dragging');
   hd.setPointerCapture(e.pointerId);
 });
@@ -521,15 +817,22 @@ document.addEventListener('change', e => {
   const x = state.habits.find(x => x.id === id);
   if (act === 'rename' && x) { const nm = el.value.trim(); if (nm) { x.name = nm; save(); } else el.value = x.name; }
   else if (act === 'group' && x) { x.group = el.value; save(); render(); }
+  else if (act === 'set') setSetting(el.dataset.k, el.value);
+  else if (act === 'pickmonth' && el.value) {
+    const [yy, mm] = el.value.split('-').map(Number);
+    sel = new Date(yy, mm - 1, Math.min(sel.getDate(), daysIn(yy, mm - 1)));
+    chartScroll = null; render();
+  }
   else if (act === 'import' && el.files[0]) {
     const r = new FileReader();
     r.onload = () => {
       try {
         const s = JSON.parse(r.result);
         if (!Array.isArray(s.habits) || typeof s.checks !== 'object') throw 0;
-        if (!confirm('今のデータを、読み込んだファイルの内容で置き換えますか？')) return;
+        if (!confirm(t('importConfirm'))) return;
+        s.settings = Object.assign({}, DEFAULT_SETTINGS, s.settings || {});
         state = s; save(); render();
-      } catch (_) { alert('このファイルは読み込めませんでした。'); }
+      } catch (_) { alert(t('importFail')); }
     };
     r.readAsText(el.files[0]);
     el.value = '';
@@ -545,10 +848,59 @@ document.addEventListener('submit', e => {
   save(); render();
 });
 
+// スワイプでタブを移動（カレンダーの上でスワイプしたときは月を移動）
+const TABS = ['today', 'month', 'settings'];
+let sw = null, swipedAt = 0;
+function swStart(x, y, tg) {
+  sw = null;
+  if (!tg.closest('#view') || tg.closest('.sc,.chips,.handle,input,select,textarea')) return;
+  sw = { x, y, cal: !!tg.closest('.cal') };
+}
+function swEnd(x, y) {
+  if (!sw) return;
+  const dx = x - sw.x, dy = y - sw.y, cal = sw.cal;
+  sw = null;
+  if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+  const dir = dx < 0 ? 1 : -1;
+  swipedAt = Date.now();
+  if (cal) { shiftMonth(dir); chartScroll = null; render(); return; }
+  if (tab === 'settings' && sub) {
+    // 設定の中のページでは、右スワイプで一覧に戻る
+    if (dir > 0) return;
+    sub = null; render();
+  } else {
+    const i = TABS.indexOf(tab) + dir;
+    if (i < 0 || i >= TABS.length) return;
+    tab = TABS[i]; sub = null; render();
+  }
+  const v = document.getElementById('view');
+  v.scrollTop = 0;
+  v.classList.add(dir > 0 ? 'inL' : 'inR');
+  v.addEventListener('animationend', () => v.classList.remove('inL', 'inR'), { once: true });
+}
+document.addEventListener('touchstart', e => { if (e.touches.length === 1) swStart(e.touches[0].clientX, e.touches[0].clientY, e.target); else sw = null; }, { passive: true });
+document.addEventListener('touchend', e => swEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY), { passive: true });
+document.addEventListener('touchcancel', () => sw = null);
+document.addEventListener('mousedown', e => { if (e.button === 0 && !e.sourceCapabilities?.firesTouchEvents) swStart(e.clientX, e.clientY, e.target); });
+document.addEventListener('mouseup', e => { if (e.button === 0 && sw) swEnd(e.clientX, e.clientY); });
+document.addEventListener('click', e => {
+  // スワイプ直後のクリック（チェックの誤タップ）を無視
+  if (Date.now() - swipedAt < 400) { e.stopImmediatePropagation(); e.preventDefault(); return; }
+  // 年月ピッカーをパソコンでもクリックで開く
+  if (e.target.matches('input[type=month]') && e.target.showPicker) try { e.target.showPicker(); } catch (_) {}
+}, true);
+
+// 購入後に ?unlock=コード 付きで戻ってきたら広告を消す
+const unlockParam = new URLSearchParams(location.search).get('unlock');
+if (unlockParam) {
+  history.replaceState(null, '', location.pathname);
+  tryUnlock(unlockParam).then(ok => ok && alert(t('thanks')));
+}
+
 render();
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  navigator.serviceWorker.register('sw.js');
+  navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 </script>
 </body>
